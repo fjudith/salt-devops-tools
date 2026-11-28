@@ -102,6 +102,18 @@ jobs:
         run: .github/scripts/install-salt.sh "$SALT_VERSION"
       - name: Build pillars
         run: .github/scripts/make-pillars.sh "$RUNNER_TEMP/pillar"
+      # The runner image ships some tools (helm, kind, kustomize, pulumi) as regular files in
+      # /usr/local/bin, where the states expect to create symlinks. Remove those runner copies.
+      - name: Remove runner-provided binaries at managed symlink paths
+        run: |
+          git grep -hoE '^[[:space:]]*- name: /usr/local/bin/[A-Za-z0-9._-]+[[:space:]]*$' -- '*.sls' \
+            | sed -E 's/^[[:space:]]*- name: //; s/[[:space:]]+$//' | sort -u \
+            | while read -r path; do
+                if [ -f "$path" ] && [ ! -L "$path" ]; then
+                  echo "removing runner copy: $path"
+                  sudo rm -f "$path"
+                fi
+              done
       - name: state.apply test=True on changed modules
         env:
           MODULES: ${{ join(fromJSON(needs.changes.outputs.modules), ' ') }}
