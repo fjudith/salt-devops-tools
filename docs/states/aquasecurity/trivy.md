@@ -16,12 +16,11 @@ Trivy, a security scanner for vulnerabilities, misconfigurations, secrets and SB
 
 ## What it installs
 
-Adds the aquasecurity.github.io/trivy-repo APT (or YUM) repository with its signing key and installs the trivy package.
+Downloads the trivy .deb (or .rpm) for the pinned version from the aquasecurity/trivy GitHub release, verifies it against the release checksums file, and installs it with pkg.installed sources. Always removes the aquasecurity.github.io/trivy-repo APT list and keyring (or the trivy YUM repository) left by earlier versions of this state.
 
 Paths:
 
-- `/etc/apt/sources.list.d/trivy.list`
-- `/etc/apt/keyrings/trivy-archive-keyring.gpg`
+- `/usr/local/trivy/<version>`
 
 Commands on PATH:
 
@@ -51,18 +50,19 @@ sudo salt-call --local state.apply aquasecurity.trivy
 
 ## Teardown
 
-No teardown.sls: with the toggle off the trivy package is removed and the repository entry is deleted.
+Removes the trivy package and /usr/local/trivy; the old trivy-repo repository files are removed in both cases.
 
 ## Caveats
 
-- The package version is not pinned; defaults.yaml `version` is informational and the latest package from the repository is installed.
-- The RedHat repository is added with gpgcheck disabled.
+- x86_64 and aarch64 only.
+- The aquasecurity.github.io/trivy-repo repository lagged behind the releases (it served 0.71.2 while 0.76.x was pinned), so it is not used.
+- The package install is skipped when the pinned trivy version is already installed.
 
 ## Source
 
 - [aquasecurity/trivy/init.sls](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/aquasecurity/trivy/init.sls)
 - [aquasecurity/trivy/install.sls](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/aquasecurity/trivy/install.sls)
-- [aquasecurity/trivy/repo.sls](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/aquasecurity/trivy/repo.sls)
+- [aquasecurity/trivy/teardown.sls](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/aquasecurity/trivy/teardown.sls)
 - [aquasecurity/trivy/map.jinja](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/aquasecurity/trivy/map.jinja)
 - [aquasecurity/trivy/defaults.yaml](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/aquasecurity/trivy/defaults.yaml)
 
