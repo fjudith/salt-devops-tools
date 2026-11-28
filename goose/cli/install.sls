@@ -14,7 +14,7 @@ goose-unsupported-architecture:
     - name: "goose supports x86_64 and aarch64 only (detected: {{ arch }})"
 {% else %}
 {% set asset = 'goose-' ~ target ~ '.tar.gz' %}
-{% set download_url = goose.base_url ~ '/' ~ goose.version ~ '/' ~ asset %}
+{% set download_url = goose.base_url ~ '/v' ~ goose.version ~ '/' ~ asset %}
 {% set version_dir = goose.install_dir ~ '/versions/' ~ goose.version %}
 goose-archive:
   archive.extracted:

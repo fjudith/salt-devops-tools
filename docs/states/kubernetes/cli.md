@@ -16,7 +16,7 @@ kubectl, the Kubernetes command-line tool, from the official pkgs.k8s.io reposit
 
 ## What it installs
 
-Adds the pkgs.k8s.io core stable repository for `minor_version` with its signing key and installs the kubectl package at the pinned version.
+Adds the pkgs.k8s.io core stable repository for the minor release of `version` with its signing key and installs the kubectl package at the pinned version.
 
 Paths:
 
@@ -55,7 +55,7 @@ No teardown.sls: with the toggle off the kubectl package is removed and the repo
 
 ## Caveats
 
-- The repository is selected by minor_version and the package by version; both must belong to the same Kubernetes minor release.
+- The repository minor release is derived from version; a pillar minor_version overrides it and must match version's minor release.
 
 ## Source
 

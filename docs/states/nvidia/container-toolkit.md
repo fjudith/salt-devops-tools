@@ -33,7 +33,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `container_toolkit.version` | `1.17.9` | datasource `github-releases`, depName `NVIDIA/nvidia-container-toolkit` |
+| `container_toolkit.version` | `1.20.2` | datasource `github-releases`, depName `NVIDIA/nvidia-container-toolkit` |
 
 ## Enable / disable
 
@@ -58,6 +58,8 @@ Removes both packages and, on Debian, the APT repository and keyring.
 ## Caveats
 
 - The NVIDIA kernel driver is not installed; a working driver must already be present.
+- The pin is the GitHub release version; the APT package version adds the -1 revision (1.20.2 becomes 1.20.2-1).
+- Teardown leaves the automatic dependencies libnvidia-container1 and libnvidia-container-tools; apt autoremove removes them.
 - Docker's nvidia runtime is set through docker:nvidia_runtime in daemon.json, not by this state.
 - Included automatically by vllm in docker mode when vllm:docker:gpus is set.
 

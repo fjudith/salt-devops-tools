@@ -17,4 +17,4 @@ odbc-driver-config:
     - mode: "0644"
     - template: jinja
     - context:
-      tpldir: {{ tpldir }} # noqa: 219
+        tpldir: {{ tpldir }}

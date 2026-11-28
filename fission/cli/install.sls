@@ -21,8 +21,7 @@ fission-binary:
   file.managed:
     - name: /usr/local/fission/{{ fission.version }}/fission-linux-{{ bin_arch }}
     - source: https://github.com/fission/fission/releases/download/v{{ fission.version }}/fission-v{{ fission.version }}-linux-{{ bin_arch }}
-    - source_hash: https://github.com/fission/fission/releases/download/v{{ fission.version }}/fission-v{{ fission.version }}-linux-{{ bin_arch }}.sig
-    - skip_verify: true
+    - source_hash: https://github.com/fission/fission/releases/download/v{{ fission.version }}/checksums.txt
     - makedirs: true
     - user: root
     - group: root

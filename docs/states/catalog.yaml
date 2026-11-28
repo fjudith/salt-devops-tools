@@ -428,6 +428,8 @@ modules:
     teardown: Removes both packages and, on Debian, the APT repository and keyring.
     caveats:
       - The NVIDIA kernel driver is not installed; a working driver must already be present.
+      - "The pin is the GitHub release version; the APT package version adds the -1 revision (1.20.2 becomes 1.20.2-1)."
+      - "Teardown leaves the automatic dependencies libnvidia-container1 and libnvidia-container-tools; apt autoremove removes them."
       - "Docker's nvidia runtime is set through docker:nvidia_runtime in daemon.json, not by this state."
       - Included automatically by vllm in docker mode when vllm:docker:gpus is set.
 
@@ -440,8 +442,8 @@ modules:
     logo: kubernetes
     upstream: https://kubernetes.io/docs/reference/kubectl/
     installs: >-
-      Adds the pkgs.k8s.io core stable repository for `minor_version` with its signing key and installs the
-      kubectl package at the pinned version.
+      Adds the pkgs.k8s.io core stable repository for the minor release of `version` with its signing key and
+      installs the kubectl package at the pinned version.
     paths:
       - /etc/apt/sources.list.d/kubernetes.list
       - /etc/apt/keyrings/kubernetes-archive-keyring.gpg
@@ -449,7 +451,7 @@ modules:
       - kubectl
     teardown: "No teardown.sls: with the toggle off the kubectl package is removed and the repository entry is deleted."
     caveats:
-      - "The repository is selected by minor_version and the package by version; both must belong to the same Kubernetes minor release."
+      - "The repository minor release is derived from version; a pillar minor_version overrides it and must match version's minor release."
 
   kubernetes.helm:
     name: Helm
@@ -1009,17 +1011,16 @@ modules:
     logo: fission
     upstream: https://github.com/fission/fission
     installs: >-
-      Downloads the fission linux binary from the fission/fission GitHub release into a versioned directory and
-      links it.
+      Downloads the fission linux binary from the fission/fission GitHub release into a versioned directory,
+      verifies it against the release checksums.txt, and links it.
     paths:
       - /usr/local/fission/<version>
       - /usr/local/bin/fission
     commands:
       - fission
-    teardown: Removes /usr/local/fission/<version> and /usr/local/bin/fission.
+    teardown: Removes /usr/local/fission and /usr/local/bin/fission.
     caveats:
       - x86_64 and aarch64 only.
-      - "skip_verify: true is set (the source_hash points at a .sig file), so the download is not checked."
 
   nuclio.cli:
     name: nuctl
@@ -1144,23 +1145,6 @@ modules:
 
   # --- data ------------------------------------------------------------------
 
-  minio.cli:
-    name: MinIO Client
-    one_liner: MinIO Client (mcli), a command-line tool for S3-compatible object storage.
-    category: data
-    logo: minio
-    upstream: https://github.com/minio/mc
-    installs: >-
-      Installs the mcli .deb (or .rpm) straight from dl.min.io with pkg.installed sources.
-    paths: []
-    commands:
-      - mcli
-    teardown: "No teardown.sls: with the toggle off the state removes a package named mccli, not mcli, so the client stays installed."
-    caveats:
-      - x86_64 and aarch64 only.
-      - The package installs the client as mcli, not mc.
-      - The version uses MinIO's timestamp build string and is not managed by Renovate.
-
   rclone.cli:
     name: rclone
     one_liner: rclone, which syncs files and directories to and from cloud storage providers.
@@ -1199,28 +1183,30 @@ modules:
     caveats:
       - Installing the packages accepts the Microsoft EULA (ACCEPT_EULA=Y).
       - sqlcmd and bcp live in /opt/mssql-tools*/bin, which is not added to PATH by this state.
-      - Versions are not managed by Renovate.
-      - pillar.sls.example has no block for this state; the key is microsoft:mssql:cli.
+      - Versions are not managed by Renovate; bump the driver library file names (lib) together with the versions.
+      - "Teardown leaves automatic dependencies (unixodbc, odbcinst, freetds-common and others) and the build packages; apt autoremove removes the former."
 
   # --- devtools --------------------------------------------------------------
 
   github.cli:
     name: GitHub CLI
-    one_liner: GitHub CLI (gh), GitHub on the command line, from GitHub's official package repository.
+    one_liner: GitHub CLI (gh), GitHub on the command line, installed from the cli/cli GitHub release package.
     category: devtools
     logo: github
     upstream: https://github.com/cli/cli
     installs: >-
-      Adds the cli.github.com/packages APT (or YUM) repository with its keyring and installs the gh package at the
-      pinned version.
+      Downloads the gh .deb (or .rpm) for the pinned version from the cli/cli GitHub release, verifies it against
+      the release checksums file, and installs it with pkg.installed sources. Always removes the cli.github.com
+      APT list and keyring (or the githubcli YUM repository) left by earlier versions of this state.
     paths:
-      - /etc/apt/sources.list.d/githubcli.list
-      - /etc/apt/keyrings/githubcli-archive-keyring.gpg
+      - /usr/local/gh/<version>
     commands:
       - gh
-    teardown: "No teardown.sls: with the toggle off the gh package is removed and the repository entry is deleted."
+    teardown: Removes the gh package and /usr/local/gh; the old cli.github.com repository files are removed in both cases.
     caveats:
-      - The RedHat repository is added with gpgcheck disabled.
+      - x86_64 and aarch64 only.
+      - "The cli.github.com repository keeps only the latest gh build, so it is not used: an exact pin broke at every release."
+      - The package install is skipped when the pinned gh version is already installed.
 
   gitlab.cli:
     name: GitLab CLI

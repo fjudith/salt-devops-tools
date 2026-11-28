@@ -16,7 +16,7 @@ Fission CLI, for fast and simple serverless functions on Kubernetes.
 
 ## What it installs
 
-Downloads the fission linux binary from the fission/fission GitHub release into a versioned directory and links it.
+Downloads the fission linux binary from the fission/fission GitHub release into a versioned directory, verifies it against the release checksums.txt, and links it.
 
 Paths:
 
@@ -51,12 +51,11 @@ sudo salt-call --local state.apply fission.cli
 
 ## Teardown
 
-Removes /usr/local/fission/&lt;version> and /usr/local/bin/fission.
+Removes /usr/local/fission and /usr/local/bin/fission.
 
 ## Caveats
 
 - x86_64 and aarch64 only.
-- skip_verify: true is set (the source_hash points at a .sig file), so the download is not checked.
 
 ## Source
 

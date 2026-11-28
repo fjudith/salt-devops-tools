@@ -112,8 +112,7 @@ Logos are trademarks of their respective owners. They are used only to identify 
 
 | Logo | State | Description | Pillar key | Default (defaults.yaml) | Example pillar |
 |---|---|---|---|---|---|
-| <img src="../logos/microsoftsqlserver.svg" width="24" height="24" alt=""> | [SQL Server command-line tools](microsoft/mssql/cli.md)<br>`microsoft.mssql.cli` | Microsoft SQL Server ODBC drivers 17 and 18 with the sqlcmd and bcp command-line tools. | `microsoft:mssql:cli` | disabled | not set |
-| <img src="../logos/minio.svg" width="24" height="24" alt=""> | [MinIO Client](minio/cli.md)<br>`minio.cli` | MinIO Client (mcli), a command-line tool for S3-compatible object storage. | `minio:cli` | disabled | disabled |
+| <img src="../logos/microsoftsqlserver.svg" width="24" height="24" alt=""> | [SQL Server command-line tools](microsoft/mssql/cli.md)<br>`microsoft.mssql.cli` | Microsoft SQL Server ODBC drivers 17 and 18 with the sqlcmd and bcp command-line tools. | `microsoft:mssql:cli` | disabled | disabled |
 | <img src="../logos/rclone.svg" width="24" height="24" alt=""> | [rclone](rclone/cli.md)<br>`rclone.cli` | rclone, which syncs files and directories to and from cloud storage providers. | `rclone:cli` | enabled | enabled |
 
 ## Developer tooling and runtimes
@@ -121,7 +120,7 @@ Logos are trademarks of their respective owners. They are used only to identify 
 | Logo | State | Description | Pillar key | Default (defaults.yaml) | Example pillar |
 |---|---|---|---|---|---|
 | <img src="../logos/bun.svg" width="24" height="24" alt=""> | [Bun](bun/cli.md)<br>`bun.cli` | Bun, a fast all-in-one JavaScript runtime, bundler, test runner and package manager. | `bun:cli` | enabled | enabled |
-| <img src="../logos/github.svg" width="24" height="24" alt=""> | [GitHub CLI](github/cli.md)<br>`github.cli` | GitHub CLI (gh), GitHub on the command line, from GitHub's official package repository. | `github:cli` | enabled | enabled |
+| <img src="../logos/github.svg" width="24" height="24" alt=""> | [GitHub CLI](github/cli.md)<br>`github.cli` | GitHub CLI (gh), GitHub on the command line, installed from the cli/cli GitHub release package. | `github:cli` | enabled | enabled |
 | <img src="../logos/gitlab.svg" width="24" height="24" alt=""> | [GitLab CLI](gitlab/cli.md)<br>`gitlab.cli` | GitLab CLI (glab), for working with GitLab merge requests, issues and pipelines from the terminal. | `gitlab:cli` | disabled | disabled |
 | <img src="../logos/task.svg" width="24" height="24" alt=""> | [Task](go-task/cli.md)<br>`go-task.cli` | Task (go-task), a task runner and build tool driven by a simple Taskfile.yml. | `gotask:cli` | enabled | enabled |
 | <img src="../logos/go.svg" width="24" height="24" alt=""> | [Go](go/sdk.md)<br>`go.sdk` | The Go programming language toolchain from go.dev. | `go:sdk` | disabled | enabled |
