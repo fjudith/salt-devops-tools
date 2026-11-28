@@ -26,12 +26,12 @@ fission-binary:
     - makedirs: true
     - user: root
     - group: root
-    - mode: 755
+    - mode: "0755"
     - unless: ls /usr/local/fission/{{ fission.version }}
 
 fission:
   file.symlink:
     - name: /usr/local/bin/fission
     - target: /usr/local/fission/{{ fission.version }}/fission-linux-{{ bin_arch }}
-    - mode: 755
+    - mode: "0755"
 {% endif %}

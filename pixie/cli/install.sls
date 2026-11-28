@@ -20,14 +20,14 @@ pixie-binary:
     - makedirs: true
     - user: root
     - group: root
-    - mode: 755
+    - mode: "0755"
     - unless: ls /usr/local/pixie/{{ pixie.version }}
 
 pixie:
   file.symlink:
     - name: /usr/local/bin/px
     - target: /usr/local/pixie/{{ pixie.version }}/px
-    - mode: 755
+    - mode: "0755"
 
 pixie-completion:
   cmd.run:

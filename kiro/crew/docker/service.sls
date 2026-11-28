@@ -35,8 +35,8 @@ kirocrew-docker-volume:
 # a different (remapped) uid to chown it itself.
 kirocrew-docker-home-ownership:
   cmd.run:
-    - name: chown -R {{ docker.uid }}:{{ docker.gid }} "$(docker volume inspect --format '{{ '{{' }}.Mountpoint{{ '}}' }}' {{ docker.volume }})"
-    - unless: test "$(stat -c '%u' "$(docker volume inspect --format '{{ '{{' }}.Mountpoint{{ '}}' }}' {{ docker.volume }})")" = "{{ docker.uid }}"
+    - name: chown -R {{ docker.uid }}:{{ docker.gid }} "$(docker volume inspect --format '{{ '{{' }}.Mountpoint{{ '}}' }}' {{ docker.volume }})" # noqa: 206
+    - unless: test "$(stat -c '%u' "$(docker volume inspect --format '{{ '{{' }}.Mountpoint{{ '}}' }}' {{ docker.volume }})")" = "{{ docker.uid }}" # noqa: 206
     - require:
       - cmd: kirocrew-docker-volume
 {% endif %}

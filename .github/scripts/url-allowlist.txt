@@ -1,0 +1,14 @@
+# Known broken pins on main, checked by check-urls.py. One "<module> <url>" or
+# "<module> apt:<package>=<version>" per line, then "# reason". An entry only matches
+# that exact URL or version, so a bump or a fix stops matching it; remove the entry
+# when the module is fixed (check-urls.py warns when an entry resolves again).
+# Details and proposed fixes: .agents/tasks/prek/existing-bugs.md (to be fixed in a separate PR).
+codegraph.cli https://github.com/colbymchenry/codegraph/releases/download/1.6.5/codegraph-linux-x64.tar.gz # 404: tag is v1.6.5, URL lacks the "v"
+fission.cli https://github.com/fission/fission/releases/download/v1.27.0/fission-v1.27.0-linux-amd64.sig # 404: no .sig asset, hashes are in checksums.txt
+goose.cli https://github.com/block/goose/releases/download/1.59.2/goose-x86_64-unknown-linux-gnu.tar.gz # 404: tag is v1.59.2, URL lacks the "v"
+kiro.crew https://github.com/kirodotdev/KiroCrew/releases/download/v0.12.2/KiroCrew-x86_64.deb # 404: asset is KiroCrew-0.12.2-amd64.deb
+minio.cli https://dl.min.io/client/mc/release/linux-amd64/mcli_20250408153949.0.0_amd64.deb # 410 Gone: dl.min.io release dir is gone
+github.cli apt:gh=2.104.0 # cli.github.com only serves the latest gh (2.106.0)
+kubernetes.cli apt:kubectl=1.37.3-1.1 # repo is pinned to minor_version 1.31
+nvidia.container-toolkit apt:nvidia-container-toolkit=1.17.9 # repo has 1.19.0-1..1.20.2-1, pin lacks the -1 revision
+nvidia.container-toolkit apt:nvidia-container-toolkit-base=1.17.9 # same as above

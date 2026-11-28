@@ -22,7 +22,7 @@
 {#- Resolve the volume's host mountpoint once, at render time, so file.serialize
     gets a real path (it cannot evaluate a shell substitution in `name`). Empty
     until the volume exists; the states below guard on the file existing. #}
-{% set vol_mp = salt['cmd.run']("docker volume inspect --format '{{.Mountpoint}}' " ~ docker.volume ~ " 2>/dev/null", ignore_retcode=True) %}
+{% set vol_mp = salt['cmd.run']("docker volume inspect --format '{{.Mountpoint}}' " ~ docker.volume ~ " 2>/dev/null", ignore_retcode=True) %} # noqa: 206
 
 # Download the Piper voice (.onnx + .onnx.json) into the home volume using the
 # image's bundled piper.download_voices. Idempotent via the config.json check

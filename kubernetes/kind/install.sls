@@ -21,7 +21,7 @@ kind-binary:
   file.managed:
     - name: /usr/local/kind/{{ kind.version }}/kind
     - source: https://github.com/kubernetes-sigs/kind/releases/download/v{{ kind.version }}/kind-linux-{{ bin_arch }}
-    - source_hash: https://github.com/kubernetes-sigs/kind/releases/download/v{{ kind.version}}/kind-linux-{{ bin_arch }}.sha256sum
+    - source_hash: https://github.com/kubernetes-sigs/kind/releases/download/v{{ kind.version }}/kind-linux-{{ bin_arch }}.sha256sum
     - makedirs: true
     - user: root
     - group: root

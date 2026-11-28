@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 # vim: ft=yaml
+# Renovate annotations must stay on one line (custom regex manager), so they exceed 160 chars.
+# yamllint disable rule:line-length
 ---
 docker:
   process_signature: '/usr/bin/docker'

@@ -25,12 +25,12 @@ sops-binary:
     - makedirs: true
     - user: root
     - group: root
-    - mode: 755
+    - mode: "0755"
     - unless: ls /usr/local/sops/{{ sops.version }}
 
 sops:
   file.symlink:
     - name: /usr/local/bin/sops
     - target: /usr/local/sops/{{ sops.version }}/sops
-    - mode: 755
+    - mode: "0755"
 {% endif %}

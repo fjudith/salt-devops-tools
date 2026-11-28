@@ -1,0 +1,12 @@
+# States allowed to return result False under `state.apply <module> test=True` on a
+# fresh ubuntu-24.04 runner. One "<module> <state_id>" per line, with the reason.
+
+# file.blockreplace edits /etc/containerd/config.toml, which the containerd/docker
+# states create; in test mode nothing is created, so the file is missing.
+kata-containers.kata-containers kata-containers-containerd-runtime
+kata-containers.kata-containers kata-containers-containerd-restart # requires the state above
+
+# file.line edits ~agentgateway/.config/agentgateway/config.yaml, which
+# agentgateway-config-file (same module) only creates on a real apply.
+agentgateway agentgateway-config-catalog-source
+agentgateway agentgateway-service # requires the state above

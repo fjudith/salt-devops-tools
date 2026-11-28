@@ -89,3 +89,24 @@ sudo salt-call --local state.highstate
 ```bash
 sudo salt-call --local  state.highstate --file-root=/srv/salt --pillar-root=/srv/pillar --retcode-passthrough -l info
 ```
+
+## Development
+
+Git hooks are managed with [prek](https://prek.j178.dev), a drop-in replacement for pre-commit. The `prek.cli` state installs it (`prek: cli: enabled: true` in the pillar).
+
+Install the git hooks once per clone (`pre-commit` and `commit-msg`, from `default_install_hook_types` in `.pre-commit-config.yaml`):
+
+```bash
+prek install
+```
+
+Run the hooks (whitespace and end-of-file fixers, `check-yaml`, `check-added-large-files`, `salt-lint`, `yamllint`):
+
+```bash
+prek run --all-files
+prek run --files <paths>
+```
+
+Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `chore:`, ...); the `commit-msg` hook rejects other messages.
+
+Pull requests to `main` are checked by the `PR validation` workflow (`.github/workflows/pr-validation.yaml`): the same hooks on all files, a render of every state with tools enabled and disabled, and `test=True` plus download URL checks for the changed states.

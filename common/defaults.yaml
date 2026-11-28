@@ -47,6 +47,3 @@ common:
       - vfio_iommu_type1
   pip:
     - httpie
-    - pre-commit
-    - salt-lint
-    - yamllint

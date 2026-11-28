@@ -33,5 +33,5 @@ terragrunt:
   file.symlink:
     - name: /usr/local/bin/terragrunt
     - target: /usr/local/terragrunt/{{ terragrunt.version }}/terragrunt_linux_{{ bin_arch }}
-    - mode: 0755
+    - mode: "0755"
 {% endif %}
