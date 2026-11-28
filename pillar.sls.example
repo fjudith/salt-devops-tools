@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 # vim: ft=yaml
 
+# Base workstation packages (git, jq, age, unzip, CNI plugins), Python dev tools and kernel/sysctl tuning.
 common:
   enabled: true
 
+# vLLM, a high-throughput LLM inference and serving engine with an OpenAI-compatible API.
 vllm:
   enabled: false
   version: latest
@@ -67,6 +69,7 @@ vllm:
     cache_mount: /root/.cache/huggingface
     extra_args: []
 
+# Docker Engine, CLI, Buildx, Compose and Scout from Docker's official repository, with a managed daemon.json.
 # Docker daemon. Set nvidia_runtime: true to register the `nvidia` runtime in
 # daemon.json so `docker run --gpus` works (needed for vLLM docker mode on GPU).
 # Requires nvidia.container_toolkit below. NOTE: daemon.json ships
@@ -91,109 +94,143 @@ docker:
 # Installs only the container integration layer; the NVIDIA kernel driver is
 # assumed already present on the host (out of scope here).
 nvidia:
+  # NVIDIA Container Toolkit, which lets containers use NVIDIA GPUs, registered as a containerd runtime.
   container_toolkit:
     enabled: false
 
 gotask:
+  # Task (go-task), a task runner and build tool driven by a simple Taskfile.yml.
   cli:
     enabled: true
 
 scorecard:
+  # OpenSSF Scorecard, which computes security health metrics for open-source projects.
   cli:
     enabled: true
 
 sops:
+  # SOPS, an editor of encrypted files supporting YAML, JSON, ENV, INI and binary formats.
   cli:
     enabled: true
 
 opa:
+  # Open Policy Agent (opa), a general-purpose policy engine using the Rego language.
   cli:
     enabled: true
+  # Conftest, a tool for testing structured configuration files against Open Policy Agent Rego policies.
   conftest:
     enable: true
 
 yq:
+  # yq, a portable command-line YAML, JSON, XML, CSV and TOML processor.
   cli:
     enabled: true
 
 openslo:
   oslo:
+    # oslo, the CLI for validating and converting OpenSLO specification files.
     cli:
       enabled: true
 
 prometheus:
+  # Prometheus server and promtool, the monitoring system and time series database.
   cli:
     enabled: false
 
 aquasecurity:
   falco:
     enabled: false
+  # Trivy, a security scanner for vulnerabilities, misconfigurations, secrets and SBOMs in containers, Kubernetes and code.
   trivy:
     enabled: true
 
 falcosecurity:
+  # Falco, a cloud-native runtime security tool that detects threats from Linux kernel events.
   falco:
     enabled: false
 
 opentofu:
+  # OpenTofu (tofu), the open-source Terraform-compatible infrastructure as code tool.
   cli:
     enabled: true
 
 hashicorp:
   terraform:
+    # HashiCorp Terraform, infrastructure as code from HashiCorp's official package repository.
     cli:
       enabled: true
 
 pulumi:
+  # Pulumi CLI and language hosts, for infrastructure as code in general-purpose programming languages.
   cli:
     enabled: true
 
 kubernetes:
+  # kubectl, the Kubernetes command-line tool, from the official pkgs.k8s.io repository.
   cli:
     enabled: true
+  # Helm, the package manager for Kubernetes.
   helm:
     enabled: true
   azure:
+    # Azure kubelogin, a Kubernetes exec credential plugin that implements Microsoft Entra ID (Azure) authentication.
     kubelogin:
       enabled: true
+  # K9s, a terminal UI to navigate, observe and manage Kubernetes clusters.
   k9s:
     enabled: true
+  # kind (Kubernetes IN Docker), a tool for running local Kubernetes clusters in Docker containers.
   kind:
     enabled: true
+  # Kustomize, a template-free tool to customize Kubernetes YAML configurations.
   kustomize:
     enabled: true
+  # kbst, the Kubestack framework CLI for Terraform-based Kubernetes platform automation.
+  # kubestack:
+  #   enabled: false
 
 istio:
+  # istioctl, the command-line tool for installing and operating the Istio service mesh.
   cli:
     enabled: false
 
 cilium:
+  # Cilium CLI, for installing, managing and troubleshooting Cilium on Kubernetes clusters.
   cli:
     enabled: false
+  # Hubble CLI, for network, service and security observability of Cilium-managed Kubernetes clusters.
   hubble:
     enabled: false
 
 kyverno:
+  # Kyverno CLI, for testing and applying Kyverno Kubernetes policies outside a cluster.
   cli:
     enabled: false
 
 pixie:
+  # Pixie CLI (px), for instant Kubernetes-native application observability.
   cli:
     enabled: false
 
+# SSSD and OpenLDAP client packages for LDAP user authentication and automatic home directory creation.
 ldap:
   enabled: true
 
 aws:
+  # AWS CLI v2, the official command-line interface for Amazon Web Services.
   cli:
     enabled: false
+  # aws-nuke, a tool that deletes all resources in an AWS account (rebuy-de release).
   nuke:
     enabled: false
+  # AWS SAM CLI, for building, testing and deploying serverless applications on AWS.
   samcli:
     enabled: false
+  # eksctl, the official CLI for creating and managing Amazon EKS clusters.
   eksctl:
     enabled: false
   rolesanywhere:
+    # Private CA and workload certificates for AWS IAM Roles Anywhere, plus the aws_signing_helper credential helper.
     ca:
       enabled: false
       ca_cert:
@@ -210,8 +247,10 @@ aws:
           days_remaining: 30
 
 kiro:
+  # Kiro CLI (kiro-cli), the terminal client for Kiro's AI coding agent.
   cli:
     enabled: false
+  # KiroCrew, a persistent self-improving development workspace, run natively, in Docker or in a Kata micro-VM.
   crew:
     enabled: false
     service:
@@ -305,6 +344,7 @@ kiro:
 # Kata Containers with the Cloud Hypervisor (clh) backend. Required for the
 # kirocrew `kata` service mode above. Needs KVM (/dev/kvm).
 kata-containers:
+  # Kata Containers, lightweight VMs that run like containers, registered in containerd with the Cloud Hypervisor backend.
   kata-containers:
     enabled: false
 
@@ -313,118 +353,151 @@ kata-containers:
 # nerdctl (Docker-compatible containerd CLI) is required for the kirocrew `kata`
 # service mode, which uses it for CNI networking and port publishing.
 containerd:
+  # containerd, the industry-standard container runtime, installed as the containerd.io package.
   containerd:
     enabled: true
+  # nerdctl, a Docker-compatible CLI for containerd.
   nerdctl:
     enabled: false
 
 cloud-hypervisor:
+  # Cloud Hypervisor, a Rust virtual machine monitor for modern cloud workloads, plus virtiofsd.
   cloud-hypervisor:
     enabled: false
 
 microsoft:
   azure:
+    # Azure CLI (az), Microsoft's command-line tool for managing Azure resources.
     cli:
       enabled: false
   odbc:
     cli:
       enabled: false
+  # Microsoft SQL Server ODBC drivers 17 and 18 with the sqlcmd and bcp command-line tools.
+  # mssql:
+  #   cli:
+  #     enabled: false
 
 google:
   cloud:
+    # Google Cloud CLI (gcloud, gsutil, bq) for managing Google Cloud resources.
     cli:
       enabled: false
   antigravity:
+    # Antigravity CLI (agy), which brings Google's Antigravity agent harness to the terminal.
     cli:
       enabled: false
 
 hetzner:
+  # hcloud, the official command-line interface for Hetzner Cloud.
   cli:
     enabled: false
 
 scaleway:
+  # Scaleway CLI (scw), the command-line tool for managing Scaleway cloud resources.
   cli:
     enabled: false
 
 argo:
   cd:
+    # Argo CD CLI, for managing Argo CD declarative GitOps continuous delivery on Kubernetes.
     cli:
       enabled: false
   workflows:
+    # Argo Workflows CLI, for submitting and managing container-native workflows on Kubernetes.
     cli:
       enabled: false
 
 openfaas:
+  # faas-cli, the OpenFaaS CLI for building, deploying and invoking serverless functions.
   cli:
     enabled: false
 
 nuclio:
+  # nuctl, the CLI for Nuclio, a high-performance serverless event and data processing platform.
   cli:
     enabled: false
 
 fission:
+  # Fission CLI, for fast and simple serverless functions on Kubernetes.
   cli:
     enabled: false
 
 minio:
+  # MinIO Client (mcli), a command-line tool for S3-compatible object storage.
   cli:
     enabled: false
 
 github:
+  # GitHub CLI (gh), GitHub on the command line, from GitHub's official package repository.
   cli:
     enabled: true
+  # GitHub Copilot desktop app for Linux, installed as an AppImage with a desktop entry.
   copilot:
     enabled: false
 
 gitlab:
+  # GitLab CLI (glab), for working with GitLab merge requests, issues and pipelines from the terminal.
   cli:
     enabled: false
 
 go:
+  # The Go programming language toolchain from go.dev.
   sdk:
     enabled: true
 
 fluxcd:
+  # Flux CLI, for bootstrapping and operating Flux GitOps continuous delivery on Kubernetes.
   cli:
     enabled: true
 
 weave:
   flamingo:
+    # Flamingo CLI for the Flux Subsystem for Argo, which runs Flux under the Argo CD UI.
     cli:
       enabled: false
   gitops:
+    # Weave GitOps CLI (gitops), which adds application insights and a UI on top of Flux.
     cli:
       enabled: false
 
 sloth:
+  # Sloth, a generator of Prometheus SLO recording and alerting rules from simple SLO specs.
   cli:
     enabled: false
 
 bom:
+  # bom, a Kubernetes SIG utility that generates SPDX-compliant software bills of materials.
   cli:
     enabled: true
 
 crossplane:
+  # Crossplane CLI, for building, testing and managing Crossplane packages and control planes.
   cli:
     enabled: false
 
 terraform_docs:
+  # terraform-docs, which generates documentation from Terraform modules in various output formats.
   cli:
     enabled: true
 
 terragrunt:
+  # Terragrunt, an orchestration wrapper for Terraform and OpenTofu that keeps configurations DRY.
   cli:
     enabled: true
 
 firecracker-microvm:
+  # Firecracker, a virtual machine monitor for secure and fast microVMs.
   firecracker:
     enabled: true
 
 opencost:
+  # kubectl-cost, a kubectl plugin that reports Kubernetes workload costs from the Kubecost or OpenCost API.
   cli:
     enabled: true
 
 multica:
+  # Multica CLI and daemon, a shared task board where people and AI coding agents work as teammates.
   cli:
     enabled: false
     service:
@@ -434,13 +507,16 @@ multica:
       home: /root
 
 rclone:
+  # rclone, which syncs files and directories to and from cloud storage providers.
   cli:
     enabled: true
 
 nvm:
+  # nvm (Node Version Manager), a POSIX shell script to install and switch between Node.js versions.
   cli:
     enabled: false
 
+# agentgateway, an agentic proxy for AI agents and MCP servers, run as a systemd service.
 agentgateway:
   enabled: false
   runtime_dir: /opt/agentgateway
@@ -467,10 +543,12 @@ agentgateway:
     region: us-east-1
 
 agno:
+  # Agno with the AgentOS extra, a Python framework and runtime for building and serving AI agents.
   agentos:
     enabled: false
 
 strands:
+  # Shared Python virtualenv under /opt/strands used by the Strands harness and evals states.
   # harness and evals share one venv, /opt/strands/venv (root_dir / venv_dir
   # are shared settings kept in strands/common; override them once under
   # `strands:` and they apply to harness, evals and cli). strands.common is
@@ -481,35 +559,44 @@ strands:
   # Disabling one of them uninstalls only its package; dependencies it pulled in
   # (e.g. strands-agents) may stay in the venv as orphans until both are off,
   # which deletes the whole venv.
+  # Strands harness, a batteries-included Python agent built on the Strands Harness SDK.
   harness:
     enabled: false   # PyPI strands-harness in the shared venv
+  # Strands Evals, an evaluation framework for Strands AI agents and LLM applications.
   evals:
     enabled: false   # PyPI strands-agents-evals (import strands_evals) in the shared venv
+  # Strands CLI (strands), for chatting with the Strands harness agent from the terminal.
   cli:
     enabled: false   # @strands-agents/cli (own Node under /opt/strands), `strands`
+  # Strands Box, a Rust sandbox that restricts what AI agents can execute, read, write and reach on the network.
   box:
     enabled: false   # strands-agents/box sandbox, `box`
     # Ubuntu 24.04: AppArmor may block unprivileged user namespaces
     # ("denying setgroups"); these states do not create AppArmor profiles.
 
 oh-my-pi:
+  # oh-my-pi (omp), a terminal coding agent with the IDE wired in.
   cli:
     enabled: false
 
 codegraph:
+  # CodeGraph, a local pre-indexed code knowledge graph that gives AI coding agents fewer-token code context.
   cli:
     enabled: false
 
 prek:
+  # prek, a fast Git hook manager written in Rust and a drop-in alternative to pre-commit.
   cli:
     enabled: true
 goose:
+  # goose, Block's open-source, extensible on-machine AI agent that works with any LLM.
   cli:
     enabled: false
 # AI-DLC workflows (awslabs/aidlc-workflows) installed system-wide in
 # /usr/local/aidlc (layout unsupported upstream; upgrade via Salt/Renovate, not
 # `aidlc update`). Run `aidlc config --harness <h>` per project.
 aidlc:
+  # AI-DLC (AI-Driven Life Cycle) CLI that adds adaptive workflow steering rules for AI coding agents.
   cli:
     enabled: false
 # uv and bun are enabled by default.
@@ -519,9 +606,11 @@ aidlc:
 # and keep ~/.local/share/uv. `uv self update` does not apply to the
 # Salt-managed uv; Renovate bumps the pinned version.
 uv:
+  # uv, an extremely fast Python package and project manager written in Rust.
   cli:
     enabled: true
 bun:
+  # Bun, a fast all-in-one JavaScript runtime, bundler, test runner and package manager.
   cli:
     enabled: true
     # variant: auto   # auto | default | baseline (auto: baseline on x86_64 without avx2)
