@@ -50,6 +50,7 @@ sudo mkdir -vp /srv/pillar \
 ```
 
 Edit the `/srv/pillar/devops.sls` to customize installed tools.
+See the [state catalogue](docs/states/index.md) for what each state installs and its pillar key.
 
 **example**:
 

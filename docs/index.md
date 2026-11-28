@@ -16,6 +16,10 @@ This project provisions a local development environment with:
 - AI/Agent tooling (Kiro, AgentGateway)
 - Certificate management (IAM Roles Anywhere CA)
 
+## State catalogue
+
+The [state catalogue](states/index.md) lists every Salt state with its logo, a one-line description, its pillar key and a page per state covering what it installs, the pinned version, how to enable it and what teardown removes.
+
 ## How It Works
 
 The project runs in **masterless** mode (`salt-call --local`), applying states directly on the target machine. Tool selection is controlled via Salt Pillar data where each tool has an `enabled: true/false` toggle.

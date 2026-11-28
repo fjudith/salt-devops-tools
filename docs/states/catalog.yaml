@@ -1,0 +1,1740 @@
+# -*- coding: utf-8 -*-
+# vim: ft=yaml
+#
+# Hand-written catalogue of every Salt state module in this repository.
+# Source of truth for the generated pages under docs/states/ (run
+# `python3 scripts/gen_state_docs.py`), the logo list in docs/logos/ and the
+# one-liner comments in pillar.sls.example.
+#
+# Keys under `modules:` are dotted state names (directory path, '/' -> '.').
+# Paths use the defaults.yaml values; <version> stands for the pinned version.
+
+categories:
+  - id: base
+    title: Base system
+  - id: cloud
+    title: Cloud CLIs
+  - id: containers
+    title: Containers and virtualization
+  - id: kubernetes
+    title: Kubernetes
+  - id: gitops
+    title: GitOps and delivery
+  - id: iac
+    title: Infrastructure as code
+  - id: security
+    title: Security, policy and supply chain
+  - id: serverless
+    title: Serverless
+  - id: observability
+    title: Observability and SRE
+  - id: data
+    title: Data and storage
+  - id: devtools
+    title: Developer tooling and runtimes
+  - id: ai
+    title: AI agents and LLM serving
+
+modules:
+
+  # --- base ------------------------------------------------------------------
+
+  common:
+    name: Common base packages
+    one_liner: Base workstation packages (git, jq, age, unzip, CNI plugins), Python dev tools and kernel/sysctl tuning.
+    category: base
+    logo: linux
+    upstream: https://github.com/fjudith/salt-ubuntu-devops-tools/tree/main/common
+    installs: >-
+      Installs distro packages with pkg.installed (wireguard-tools, iotop, bonnie++, git, subversion, age, jq,
+      unzip, containernetworking-plugins, plus python3-dev, build-essential, anacron, openssh-server, apt-file
+      and at on Debian), and pip packages httpie, pre-commit, salt-lint and yamllint. Also writes a default CNI
+      bridge config, links /opt/cni/bin to the distro CNI plugin dir, loads virtio kernel modules and raises the
+      inotify sysctl limits.
+    paths:
+      - /etc/cni/net.d/99-default.conf
+      - /opt/cni/bin (symlink to /usr/lib/cni on Debian, /usr/libexec/cni on RedHat)
+    commands:
+      - git
+      - svn
+      - jq
+      - age
+      - unzip
+      - wg
+      - iotop
+    teardown: "No teardown.sls: with common:enabled false the same packages switch to pkg.removed, the CNI config is deleted and the virtio modules are unloaded."
+    toggle_note: "Always applied by top.sls and has no toggle in pillar.sls.example. defaults.yaml sets common:enabled true; setting it to false in pillar removes the packages."
+    caveats:
+      - "The pip packages are installed with pip.installed and no bin_env, so on onedir Salt they land in Salt's bundled Python (/opt/saltstack/salt/extras-3.x), not on the system PATH."
+      - "VFIO modules (vfio, vfio_pci, vfio_iommu_type1) are managed only when common:vfio:enabled is true (default false)."
+      - Kernel modules that are built in or absent from the running kernel (for example on WSL2) are skipped.
+
+  ldap:
+    name: LDAP client (SSSD)
+    one_liner: SSSD and OpenLDAP client packages for LDAP user authentication and automatic home directory creation.
+    category: base
+    logo: _placeholder
+    upstream: https://sssd.io
+    installs: >-
+      Installs oddjob-mkhomedir, sssd, sssd-ldap and sssd-tools, plus ldap-utils on Debian or openldap-clients
+      on RedHat, from the distribution repositories. No SSSD configuration is written.
+    paths: []
+    commands:
+      - ldapsearch
+      - sssctl
+    teardown: "No teardown.sls: with ldap:enabled false the same packages switch to pkg.removed."
+    toggle_note: "ldap:enabled switches the packages between pkg.installed and pkg.removed; there is no teardown.sls."
+    caveats:
+      - Configuring sssd.conf and the LDAP server connection is left to you.
+
+  # --- cloud -----------------------------------------------------------------
+
+  aws.cli:
+    name: AWS CLI v2
+    one_liner: AWS CLI v2, the official command-line interface for Amazon Web Services.
+    category: cloud
+    logo: aws
+    upstream: https://github.com/aws/aws-cli
+    installs: >-
+      Downloads the versioned awscli-exe-linux zip from awscli.amazonaws.com, extracts it to /tmp/awscli and runs
+      the bundled `aws/install --update`, then deletes the temporary directory.
+    paths:
+      - /usr/local/aws-cli/v2/<version>
+      - /usr/local/bin/aws
+      - /usr/local/bin/aws_completer
+    commands:
+      - aws
+      - aws_completer
+    teardown: Removes /usr/local/aws-cli/v2/<version> and the aws and aws_completer links in /usr/local/bin.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "The zip is downloaded with skip_verify: true (no checksum check)."
+
+  aws.eksctl:
+    name: eksctl
+    one_liner: eksctl, the official CLI for creating and managing Amazon EKS clusters.
+    category: cloud
+    logo: _placeholder
+    upstream: https://github.com/eksctl-io/eksctl
+    installs: >-
+      Downloads the eksctl_Linux tarball from the eksctl-io/eksctl GitHub release, verified against
+      eksctl_checksums.txt, extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/eksctl/<version>
+      - /usr/local/bin/eksctl
+      - /etc/bash_completion.d/eksctl
+    commands:
+      - eksctl
+    teardown: Removes /usr/local/eksctl/<version> and /usr/local/bin/eksctl (the bash completion file stays).
+    caveats:
+      - x86_64 and aarch64 only.
+
+  aws.iamrolesanywhere.ca:
+    name: IAM Roles Anywhere CA
+    one_liner: Private CA and workload certificates for AWS IAM Roles Anywhere, plus the aws_signing_helper credential helper.
+    category: cloud
+    logo: aws
+    upstream: https://docs.aws.amazon.com/rolesanywhere/latest/userguide/
+    readme: aws/iamrolesanywhere/ca/README.md
+    installs: >-
+      Uses Salt's x509 states (with python3-cryptography) to create an RSA 4096 CA key and a self-signed CA
+      certificate, then issues one client certificate per entry in the `certificates` pillar map. Downloads
+      aws_signing_helper from rolesanywhere.amazonaws.com into a versioned directory and links it.
+    paths:
+      - /etc/pki/rolesanywhere/private/ca.key
+      - /etc/pki/rolesanywhere/certs/ca.pem
+      - /etc/pki/rolesanywhere/certs/<name>.pem
+      - /usr/local/aws-signing-helper/<version>/aws_signing_helper
+      - /usr/local/bin/aws_signing_helper
+    commands:
+      - aws_signing_helper
+    teardown: Removes /etc/pki/rolesanywhere (CA key and all certificates), the signing helper version directory and its /usr/local/bin link.
+    caveats:
+      - "defaults.yaml sets `enabled: enabled` (a string), which is truthy, so the state is on unless pillar sets it to false."
+      - "aws_signing_helper is downloaded with skip_verify: true (no checksum check)."
+      - Teardown deletes the CA private key; back it up first if the trust anchor is still in use.
+      - The agentgateway state can reuse this CA when agentgateway:iam_roles_anywhere:enabled is true.
+
+  aws.nuke:
+    name: aws-nuke
+    one_liner: aws-nuke, a tool that deletes all resources in an AWS account (rebuy-de release).
+    category: cloud
+    logo: _placeholder
+    upstream: https://github.com/rebuy-de/aws-nuke
+    installs: >-
+      Downloads the aws-nuke linux tarball from the rebuy-de/aws-nuke GitHub release, extracts it to a versioned
+      directory and links the binary.
+    paths:
+      - /usr/local/aws-nuke/<version>
+      - /usr/local/bin/aws-nuke
+    commands:
+      - aws-nuke
+    teardown: Removes /usr/local/aws-nuke/<version> and /usr/local/bin/aws-nuke.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "The tarball is downloaded with skip_verify: true (no checksum check)."
+      - The rebuy-de/aws-nuke repository is archived; the maintained fork is ekristen/aws-nuke.
+      - aws-nuke is destructive by design. Use it only on accounts you intend to wipe.
+
+  aws.samcli:
+    name: AWS SAM CLI
+    one_liner: AWS SAM CLI, for building, testing and deploying serverless applications on AWS.
+    category: cloud
+    logo: aws
+    upstream: https://github.com/aws/aws-sam-cli
+    installs: >-
+      Downloads aws-sam-cli-linux-x86_64.zip from the aws/aws-sam-cli GitHub release, extracts it to /tmp/samcli
+      and runs the bundled `install --update`, then deletes the temporary directory.
+    paths:
+      - /usr/local/aws-sam-cli/<version>
+      - /usr/local/bin/sam
+    commands:
+      - sam
+    teardown: Removes /usr/local/aws-sam-cli/<version> and /usr/local/bin/sam.
+    caveats:
+      - x86_64 only; the state fails on other architectures.
+      - "The zip is downloaded with skip_verify: true (no checksum check)."
+
+  microsoft.azure.cli:
+    name: Azure CLI
+    one_liner: Azure CLI (az), Microsoft's command-line tool for managing Azure resources.
+    category: cloud
+    logo: azure
+    upstream: https://github.com/Azure/azure-cli
+    installs: >-
+      Adds the packages.microsoft.com azure-cli APT (or YUM) repository with its signing key and installs the
+      azure-cli package at the pinned version.
+    paths:
+      - /etc/apt/sources.list.d/azure-cli.list
+      - /etc/apt/keyrings/microsoft-archive-keyring.gpg
+    commands:
+      - az
+    teardown: "No teardown.sls: with the toggle off the azure-cli package is removed and the repository entry is deleted."
+    caveats: []
+
+  google.cloud.cli:
+    name: Google Cloud CLI
+    one_liner: Google Cloud CLI (gcloud, gsutil, bq) for managing Google Cloud resources.
+    category: cloud
+    logo: googlecloud
+    upstream: https://cloud.google.com/sdk
+    installs: >-
+      Adds the packages.cloud.google.com cloud-sdk APT (or YUM) repository with its signing key and installs the
+      google-cloud-cli package at the pinned version.
+    paths:
+      - /etc/apt/sources.list.d/google-cloud-sdk.list
+      - /etc/apt/keyrings/cloud-google-keyring.gpg
+    commands:
+      - gcloud
+      - gsutil
+      - bq
+    teardown: "No teardown.sls: with the toggle off the google-cloud-cli package is removed and the repository entry is deleted."
+    caveats:
+      - The RedHat repository URL is hard-coded to the el8 x86_64 channel.
+
+  hetzner.cli:
+    name: hcloud
+    one_liner: hcloud, the official command-line interface for Hetzner Cloud.
+    category: cloud
+    logo: hetzner
+    upstream: https://github.com/hetznercloud/cli
+    installs: >-
+      Downloads the hcloud-linux tarball from the hetznercloud/cli GitHub release, verified against checksums.txt,
+      extracts it to a versioned directory and links the binary.
+    paths:
+      - /usr/local/hetzner/<version>
+      - /usr/local/bin/hcloud
+    commands:
+      - hcloud
+    teardown: Removes /usr/local/hetzner/<version> and /usr/local/bin/hcloud.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  scaleway.cli:
+    name: Scaleway CLI
+    one_liner: Scaleway CLI (scw), the command-line tool for managing Scaleway cloud resources.
+    category: cloud
+    logo: scaleway
+    upstream: https://github.com/scaleway/scaleway-cli
+    installs: >-
+      Downloads the scaleway-cli linux binary from the scaleway/scaleway-cli GitHub release, verified against
+      SHA256SUMS, into a versioned directory and links it under two names.
+    paths:
+      - /usr/local/scaleway/<version>/scaleway-cli
+      - /usr/local/bin/scw
+      - /usr/local/bin/scaleway-cli
+    commands:
+      - scw
+      - scaleway-cli
+    teardown: Removes /usr/local/scaleway/<version> and the scw and scaleway-cli links.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  # --- containers ------------------------------------------------------------
+
+  containerd.containerd:
+    name: containerd
+    one_liner: containerd, the industry-standard container runtime, installed as the containerd.io package.
+    category: containers
+    logo: containerd
+    upstream: https://github.com/containerd/containerd
+    installs: >-
+      Includes docker.repo (the Docker APT repository publishes containerd.io) and installs the containerd.io
+      package at the pinned version.
+    paths: []
+    commands:
+      - containerd
+      - ctr
+    teardown: Removes the containerd.io package.
+    caveats:
+      - Depends on the docker.repo state for the package source.
+      - The package version string is built for Ubuntu (1~ubuntu.<release>~<codename>).
+      - The docker state includes this state, so it is applied whenever docker is.
+
+  containerd.nerdctl:
+    name: nerdctl
+    one_liner: nerdctl, a Docker-compatible CLI for containerd.
+    category: containers
+    logo: containerd
+    upstream: https://github.com/containerd/nerdctl
+    installs: >-
+      Downloads the nerdctl linux tarball from the containerd/nerdctl GitHub release, verified against SHA256SUMS,
+      extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/nerdctl/<version>
+      - /usr/local/bin/nerdctl
+      - /etc/bash_completion.d/nerdctl
+    commands:
+      - nerdctl
+    teardown: Removes /usr/local/nerdctl, /usr/local/bin/nerdctl and the bash completion file.
+    caveats:
+      - x86_64 and aarch64 only.
+      - Included automatically by kiro.crew and vllm in kata mode.
+
+  docker:
+    name: Docker Engine
+    one_liner: Docker Engine, CLI, Buildx, Compose and Scout from Docker's official repository, with a managed daemon.json.
+    category: containers
+    logo: docker
+    upstream: https://docs.docker.com/engine/
+    readme: docker/README.md
+    installs: >-
+      Adds the download.docker.com APT (or YUM) repository, then installs docker-ce, docker-ce-cli,
+      docker-buildx-plugin and docker-compose-plugin at pinned versions (model, sbx, secrets-engine and cagent
+      packages are optional). Writes /etc/docker/daemon.json, runs docker.service, and downloads the Docker
+      Scout CLI plugin from the docker/scout-cli GitHub release.
+    paths:
+      - /etc/apt/sources.list.d/docker.list
+      - /etc/apt/keyrings/docker-archive-keyring.gpg
+      - /etc/docker/daemon.json
+      - /usr/local/docker-scout/versions/<version>
+      - /usr/local/lib/docker/cli-plugins/docker-scout
+    commands:
+      - docker
+      - docker buildx
+      - docker compose
+      - docker scout
+    teardown: "No teardown.sls: each component flag under docker: set to false switches that package to pkg.removed (scout_plugin false deletes the plugin files)."
+    toggle_note: "Always applied (no top-level toggle). Component toggles live under docker: (daemon, cli, buildx_plugin, compose_plugin, model_plugin, sbx, secrets_engine, secrets_engine_plugins, cagent, scout_plugin)."
+    caveats:
+      - Includes containerd.containerd, which provides the containerd.io package.
+      - Package version strings are built for Ubuntu (1~ubuntu.<release>~<codename>).
+      - "The Scout plugin tarball is downloaded with skip_verify: true (no checksum check)."
+      - "docker:nvidia_runtime true registers the nvidia runtime in daemon.json; it requires nvidia.container-toolkit."
+
+  kata-containers.kata-containers:
+    name: Kata Containers
+    one_liner: Kata Containers, lightweight VMs that run like containers, registered in containerd with the Cloud Hypervisor backend.
+    category: containers
+    logo: katacontainers
+    upstream: https://github.com/kata-containers/kata-containers
+    installs: >-
+      Downloads the kata-static tarball from the kata-containers GitHub release and extracts it into / (files
+      land under /opt/kata), installing zstd for .tar.zst releases. Links kata-runtime and the containerd shim,
+      installs a kata-clh shim wrapper and adds a kata-clh runtime block to /etc/containerd/config.toml, then
+      restarts containerd.
+    paths:
+      - /opt/kata
+      - /usr/local/bin/kata-runtime
+      - /usr/local/bin/containerd-shim-kata-v2
+      - /usr/local/bin/containerd-shim-kata-clh-v2
+      - /etc/containerd/config.toml (salt-managed kata-clh block)
+    commands:
+      - kata-runtime
+      - containerd-shim-kata-v2
+      - containerd-shim-kata-clh-v2
+    teardown: Removes the kata-clh block from the containerd config, the shim wrapper, the /usr/local/bin links and /opt/kata.
+    caveats:
+      - x86_64 and aarch64 only.
+      - Needs /dev/kvm (hardware virtualization or nested virtualization).
+      - "The tarball is downloaded with skip_verify: true unless kata_containers:source_hash is set in pillar."
+      - Included automatically by kiro.crew and vllm in kata mode.
+
+  cloud-hypervisor.cloud-hypervisor:
+    name: Cloud Hypervisor
+    one_liner: Cloud Hypervisor, a Rust virtual machine monitor for modern cloud workloads, plus virtiofsd.
+    category: containers
+    logo: _placeholder
+    upstream: https://github.com/cloud-hypervisor/cloud-hypervisor
+    installs: >-
+      Installs the virtiofsd package and downloads the static cloud-hypervisor binary from the GitHub release,
+      verified against a SHA-256 digest pinned in install.sls, into a versioned directory and links it.
+    paths:
+      - /usr/local/cloud-hypervisor/<version>
+      - /usr/local/bin/cloud-hypervisor
+    commands:
+      - cloud-hypervisor
+    teardown: Removes /usr/local/cloud-hypervisor/<version> and /usr/local/bin/cloud-hypervisor (virtiofsd stays).
+    caveats:
+      - x86_64 and aarch64 only.
+      - The SHA-256 digests are pinned in install.sls, so a version bump also needs new digests.
+
+  firecracker-microvm.firecracker:
+    name: Firecracker
+    one_liner: Firecracker, a virtual machine monitor for secure and fast microVMs.
+    category: containers
+    logo: firecracker
+    upstream: https://github.com/firecracker-microvm/firecracker
+    installs: >-
+      Downloads the firecracker release tgz from the firecracker-microvm/firecracker GitHub release, verified
+      against its .sha256.txt file, extracts it to a versioned directory and links the firecracker binary.
+    paths:
+      - /usr/local/firecracker/<version>
+      - /usr/local/bin/firecracker
+    commands:
+      - firecracker
+    teardown: Removes /usr/local/firecracker/<version> and /usr/local/bin/firecracker.
+    caveats:
+      - x86_64 and aarch64 only.
+      - Not listed in top.sls, so highstate never applies it. Run `salt-call --local state.apply firecracker-microvm.firecracker`.
+
+  nvidia.container-toolkit:
+    name: NVIDIA Container Toolkit
+    one_liner: NVIDIA Container Toolkit, which lets containers use NVIDIA GPUs, registered as a containerd runtime.
+    category: containers
+    logo: nvidia
+    upstream: https://github.com/NVIDIA/nvidia-container-toolkit
+    installs: >-
+      Adds the nvidia.github.io/libnvidia-container stable APT (or YUM) repository and installs
+      nvidia-container-toolkit and nvidia-container-toolkit-base at the pinned version. Runs
+      `nvidia-ctk runtime configure --runtime=containerd` and restarts containerd.
+    paths:
+      - /etc/apt/sources.list.d/nvidia-container-toolkit.list
+      - /etc/apt/keyrings/nvidia-container-toolkit-keyring.gpg
+      - /etc/containerd/config.toml (nvidia runtime entry)
+    commands:
+      - nvidia-ctk
+      - nvidia-container-runtime
+    teardown: Removes both packages and, on Debian, the APT repository and keyring.
+    caveats:
+      - The NVIDIA kernel driver is not installed; a working driver must already be present.
+      - "Docker's nvidia runtime is set through docker:nvidia_runtime in daemon.json, not by this state."
+      - Included automatically by vllm in docker mode when vllm:docker:gpus is set.
+
+  # --- kubernetes ------------------------------------------------------------
+
+  kubernetes.cli:
+    name: kubectl
+    one_liner: kubectl, the Kubernetes command-line tool, from the official pkgs.k8s.io repository.
+    category: kubernetes
+    logo: kubernetes
+    upstream: https://kubernetes.io/docs/reference/kubectl/
+    installs: >-
+      Adds the pkgs.k8s.io core stable repository for `minor_version` with its signing key and installs the
+      kubectl package at the pinned version.
+    paths:
+      - /etc/apt/sources.list.d/kubernetes.list
+      - /etc/apt/keyrings/kubernetes-archive-keyring.gpg
+    commands:
+      - kubectl
+    teardown: "No teardown.sls: with the toggle off the kubectl package is removed and the repository entry is deleted."
+    caveats:
+      - "The repository is selected by minor_version and the package by version; both must belong to the same Kubernetes minor release."
+
+  kubernetes.helm:
+    name: Helm
+    one_liner: Helm, the package manager for Kubernetes.
+    category: kubernetes
+    logo: helm
+    upstream: https://github.com/helm/helm
+    installs: >-
+      Downloads the helm linux tarball from get.helm.sh, extracts it to a versioned directory and links the binary.
+    paths:
+      - /usr/local/helm/<version>
+      - /usr/local/bin/helm
+    commands:
+      - helm
+    teardown: Removes /usr/local/helm/<version> and /usr/local/bin/helm.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "skip_verify: true is set, so the published .sha256sum is not checked."
+
+  kubernetes.k9s:
+    name: K9s
+    one_liner: K9s, a terminal UI to navigate, observe and manage Kubernetes clusters.
+    category: kubernetes
+    logo: _placeholder
+    upstream: https://github.com/derailed/k9s
+    installs: >-
+      Downloads the k9s_Linux tarball from the derailed/k9s GitHub release, verified against checksums.sha256,
+      extracts it to a versioned directory and links the binary.
+    paths:
+      - /usr/local/k9s/<version>
+      - /usr/local/bin/k9s
+    commands:
+      - k9s
+    teardown: Removes /usr/local/k9s/<version> and /usr/local/bin/k9s.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  kubernetes.kind:
+    name: kind
+    one_liner: kind (Kubernetes IN Docker), a tool for running local Kubernetes clusters in Docker containers.
+    category: kubernetes
+    logo: kind
+    upstream: https://github.com/kubernetes-sigs/kind
+    installs: >-
+      Downloads the kind-linux binary from the kubernetes-sigs/kind GitHub release, verified against its
+      .sha256sum file, into a versioned directory and links it.
+    paths:
+      - /usr/local/kind/<version>/kind
+      - /usr/local/bin/kind
+    commands:
+      - kind
+    teardown: Removes /usr/local/kind/<version> and /usr/local/bin/kind.
+    caveats:
+      - x86_64 and aarch64 only.
+      - Needs a container engine such as the docker state.
+
+  kubernetes.kustomize:
+    name: Kustomize
+    one_liner: Kustomize, a template-free tool to customize Kubernetes YAML configurations.
+    category: kubernetes
+    logo: _placeholder
+    upstream: https://github.com/kubernetes-sigs/kustomize
+    installs: >-
+      Downloads the kustomize linux tarball from the kubernetes-sigs/kustomize GitHub release, verified against
+      checksums.txt, extracts it to a versioned directory and links the binary.
+    paths:
+      - /usr/local/kustomize/<version>
+      - /usr/local/bin/kustomize
+    commands:
+      - kustomize
+    teardown: Removes /usr/local/kustomize/<version> and /usr/local/bin/kustomize.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  kubernetes.azure.kubelogin:
+    name: Azure kubelogin
+    one_liner: Azure kubelogin, a Kubernetes exec credential plugin that implements Microsoft Entra ID (Azure) authentication.
+    category: kubernetes
+    logo: azure
+    upstream: https://github.com/Azure/kubelogin
+    installs: >-
+      Downloads the kubelogin-linux zip from the Azure/kubelogin GitHub release, verified against its .sha256
+      file, extracts the binary to a versioned directory and links it.
+    paths:
+      - /usr/local/azure-kubelogin/<version>
+      - /usr/local/bin/kubelogin
+    commands:
+      - kubelogin
+    teardown: Removes /usr/local/azure-kubelogin/<version> and /usr/local/bin/kubelogin.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  kubernetes.kubestack:
+    name: Kubestack CLI
+    one_liner: kbst, the Kubestack framework CLI for Terraform-based Kubernetes platform automation.
+    category: kubernetes
+    logo: _placeholder
+    upstream: https://github.com/kbst/kbst
+    installs: >-
+      Downloads the kbst_linux zip from the kbst/kbst GitHub release, extracts it to a versioned directory, links
+      the binary and writes bash completion.
+    paths:
+      - /usr/local/kubestack/<version>
+      - /usr/local/bin/kbst
+      - /etc/bash_completion.d/kubestack
+    commands:
+      - kbst
+    teardown: Removes /usr/local/kubestack/<version> and /usr/local/bin/kbst (the bash completion file stays).
+    caveats:
+      - x86_64 and aarch64 only.
+      - The checksum URL is hard-coded to the v0.2.1 SHA256SUMS file, so a version bump breaks verification.
+      - The kbst/kbst repository is archived upstream.
+      - pillar.sls.example has no block for this state; the key is kubernetes:kubestack.
+
+  cilium.cli:
+    name: Cilium CLI
+    one_liner: Cilium CLI, for installing, managing and troubleshooting Cilium on Kubernetes clusters.
+    category: kubernetes
+    logo: cilium
+    upstream: https://github.com/cilium/cilium-cli
+    installs: >-
+      Downloads the cilium-linux tarball from the cilium/cilium-cli GitHub release, verified against its
+      .sha256sum file, extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/cilium/<version>
+      - /usr/local/bin/cilium
+      - /etc/bash_completion.d/cilium
+    commands:
+      - cilium
+    teardown: Removes /usr/local/cilium/<version> and /usr/local/bin/cilium (the bash completion file stays).
+    caveats:
+      - x86_64 and aarch64 only.
+
+  cilium.hubble:
+    name: Hubble CLI
+    one_liner: Hubble CLI, for network, service and security observability of Cilium-managed Kubernetes clusters.
+    category: kubernetes
+    logo: _placeholder
+    upstream: https://github.com/cilium/hubble
+    installs: >-
+      Downloads the hubble-linux tarball from the cilium/hubble GitHub release, verified against its .sha256sum
+      file, extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/hubble/<version>
+      - /usr/local/bin/hubble
+      - /etc/bash_completion.d/hubble
+    commands:
+      - hubble
+    teardown: Removes /usr/local/hubble/<version> and /usr/local/bin/hubble (the bash completion file stays).
+    caveats:
+      - x86_64 and aarch64 only.
+
+  istio.cli:
+    name: istioctl
+    one_liner: istioctl, the command-line tool for installing and operating the Istio service mesh.
+    category: kubernetes
+    logo: istio
+    upstream: https://github.com/istio/istio
+    installs: >-
+      Downloads the istioctl linux tarball from the istio/istio GitHub release, verified against its .sha256
+      file, extracts it to a versioned directory and links the binary.
+    paths:
+      - /usr/local/istio/<version>
+      - /usr/local/bin/istioctl
+    commands:
+      - istioctl
+    teardown: Removes /usr/local/istio/<version> and /usr/local/bin/istioctl.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  crossplane.cli:
+    name: Crossplane CLI
+    one_liner: Crossplane CLI, for building, testing and managing Crossplane packages and control planes.
+    category: kubernetes
+    logo: crossplane
+    upstream: https://github.com/crossplane/cli
+    installs: >-
+      Downloads the crossplane binary from cli.crossplane.io (stable channel) into a versioned directory, links
+      it and writes bash completion.
+    paths:
+      - /usr/local/crossplane/<version>/crossplane
+      - /usr/local/bin/crossplane
+      - /etc/bash_completion.d/crossplane
+    commands:
+      - crossplane
+    teardown: Removes /usr/local/crossplane/<version> and /usr/local/bin/crossplane (the bash completion file stays).
+    caveats:
+      - "The binary is downloaded with skip_verify: true (no checksum check)."
+      - No architecture guard; the URL uses the osarch grain (amd64, arm64).
+
+  # --- gitops ----------------------------------------------------------------
+
+  fluxcd.cli:
+    name: Flux CLI
+    one_liner: Flux CLI, for bootstrapping and operating Flux GitOps continuous delivery on Kubernetes.
+    category: gitops
+    logo: flux
+    upstream: https://github.com/fluxcd/flux2
+    installs: >-
+      Downloads the flux linux tarball from the fluxcd/flux2 GitHub release, verified against the release
+      checksums file, extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/fluxcd/<version>
+      - /usr/local/bin/flux
+      - /etc/bash_completion.d/flux
+    commands:
+      - flux
+    teardown: Removes /usr/local/fluxcd/<version> and /usr/local/bin/flux (the bash completion file stays).
+    caveats:
+      - x86_64 and aarch64 only.
+
+  argo.cd.cli:
+    name: Argo CD CLI
+    one_liner: Argo CD CLI, for managing Argo CD declarative GitOps continuous delivery on Kubernetes.
+    category: gitops
+    logo: argo
+    upstream: https://github.com/argoproj/argo-cd
+    installs: >-
+      Downloads the argocd-linux binary from the argoproj/argo-cd GitHub release, verified against
+      cli_checksums.txt, into a versioned directory and links it.
+    paths:
+      - /usr/local/argocd/<version>/argocd
+      - /usr/local/bin/argocd
+    commands:
+      - argocd
+    teardown: Removes /usr/local/argocd/<version> and /usr/local/bin/argocd.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  argo.workflows.cli:
+    name: Argo Workflows CLI
+    one_liner: Argo Workflows CLI, for submitting and managing container-native workflows on Kubernetes.
+    category: gitops
+    logo: argo
+    upstream: https://github.com/argoproj/argo-workflows
+    installs: >-
+      Downloads the gzipped argo-linux binary from the argoproj/argo-workflows GitHub release, verified against
+      argo-workflows-cli-checksums.txt, gunzips it into a versioned directory and links it.
+    paths:
+      - /usr/local/argo/<version>
+      - /usr/local/bin/argo
+    commands:
+      - argo
+    teardown: Removes /usr/local/argo/<version> and /usr/local/bin/argo.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  weave.flamingo.cli:
+    name: Flamingo CLI
+    one_liner: Flamingo CLI for the Flux Subsystem for Argo, which runs Flux under the Argo CD UI.
+    category: gitops
+    logo: _placeholder
+    upstream: https://github.com/flux-subsystem-argo/flamingo
+    installs: >-
+      Downloads the flamingo linux tarball from the flux-subsystem-argo/flamingo GitHub release, verified against
+      the release checksums file, extracts it to a versioned directory and links the binary.
+    paths:
+      - /usr/local/flamingo/<version>
+      - /usr/local/bin/flamingo
+    commands:
+      - flamingo
+    teardown: Removes /usr/local/flamingo/<version> and /usr/local/bin/flamingo.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  weave.gitops.cli:
+    name: Weave GitOps CLI
+    one_liner: Weave GitOps CLI (gitops), which adds application insights and a UI on top of Flux.
+    category: gitops
+    logo: weave
+    upstream: https://github.com/weaveworks/weave-gitops
+    installs: >-
+      Downloads the gitops-Linux tarball from the weaveworks/weave-gitops GitHub release, verified against
+      gitops_checksums.txt, extracts it to a versioned directory and links the binary.
+    paths:
+      - /usr/local/gitops/<version>
+      - /usr/local/bin/gitops
+    commands:
+      - gitops
+    teardown: Removes /usr/local/gitops/<version> and /usr/local/bin/gitops.
+    caveats:
+      - x86_64 and aarch64 only.
+      - Upstream describes the project as transitioning to community maintenance.
+
+  # --- iac -------------------------------------------------------------------
+
+  hashicorp.terraform.cli:
+    name: Terraform
+    one_liner: HashiCorp Terraform, infrastructure as code from HashiCorp's official package repository.
+    category: iac
+    logo: terraform
+    upstream: https://github.com/hashicorp/terraform
+    installs: >-
+      Adds the apt.releases.hashicorp.com APT (or rpm.releases.hashicorp.com YUM) repository with its signing key
+      and installs the terraform package at the pinned version.
+    paths:
+      - /etc/apt/sources.list.d/hashicorp.list
+      - /etc/apt/keyrings/hashicorp-archive-keyring.gpg
+    commands:
+      - terraform
+    teardown: "No teardown.sls: with the toggle off the terraform package is removed and the repository entry is deleted."
+    caveats: []
+
+  opentofu.cli:
+    name: OpenTofu
+    one_liner: OpenTofu (tofu), the open-source Terraform-compatible infrastructure as code tool.
+    category: iac
+    logo: opentofu
+    upstream: https://github.com/opentofu/opentofu
+    installs: >-
+      Adds the packages.opentofu.org APT (or YUM) repository with both OpenTofu signing keys and installs the
+      tofu package at the pinned version.
+    paths:
+      - /etc/apt/sources.list.d/opentofu.list
+      - /etc/apt/keyrings/opentofu.gpg
+      - /etc/apt/keyrings/opentofu-repo.gpg
+    commands:
+      - tofu
+    teardown: "No teardown.sls: with the toggle off the tofu package is removed and the repository entry is deleted."
+    caveats: []
+
+  pulumi.cli:
+    name: Pulumi
+    one_liner: Pulumi CLI and language hosts, for infrastructure as code in general-purpose programming languages.
+    category: iac
+    logo: pulumi
+    upstream: https://github.com/pulumi/pulumi
+    installs: >-
+      Downloads the pulumi linux tarball from the pulumi/pulumi GitHub release, extracts it to a versioned
+      directory and links pulumi plus its language and policy plugins into /usr/local/bin.
+    paths:
+      - /usr/local/pulumi/<version>
+      - /usr/local/bin/pulumi
+      - /usr/local/bin/pulumi-language-* (dotnet, go, java, nodejs, python, python-exec, yaml)
+      - /usr/local/bin/pulumi-analyzer-policy, pulumi-analyzer-policy-python
+      - /usr/local/bin/pulumi-resource-pulumi-nodejs, pulumi-watch
+    commands:
+      - pulumi
+    teardown: Removes /usr/local/pulumi/<version> and every pulumi link in /usr/local/bin.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "skip_verify: true is set, so the published SHA512SUMS is not checked."
+
+  terragrunt.cli:
+    name: Terragrunt
+    one_liner: Terragrunt, an orchestration wrapper for Terraform and OpenTofu that keeps configurations DRY.
+    category: iac
+    logo: terragrunt
+    upstream: https://github.com/gruntwork-io/terragrunt
+    installs: >-
+      Downloads the terragrunt_linux tarball from the gruntwork-io/terragrunt GitHub release, verified against
+      SHA256SUMS, extracts it to a versioned directory and links the binary.
+    paths:
+      - /usr/local/terragrunt/<version>
+      - /usr/local/bin/terragrunt
+    commands:
+      - terragrunt
+    teardown: Removes /usr/local/terragrunt/<version>, /usr/local/bin/terragrunt and /etc/bash_completion.d/terragrunt.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  terraform-docs.cli:
+    name: terraform-docs
+    one_liner: terraform-docs, which generates documentation from Terraform modules in various output formats.
+    category: iac
+    logo: _placeholder
+    upstream: https://github.com/terraform-docs/terraform-docs
+    installs: >-
+      Downloads the terraform-docs linux tarball from the terraform-docs/terraform-docs GitHub release, verified
+      against the release .sha256sum file, extracts it to a versioned directory, links the binary and writes
+      bash completion.
+    paths:
+      - /usr/local/terraform-docs/<version>
+      - /usr/local/bin/terraform-docs
+      - /etc/bash_completion.d/terraform-docs
+    commands:
+      - terraform-docs
+    teardown: Removes /usr/local/terraform-docs/<version>, /usr/local/bin/terraform-docs and the bash completion file.
+    caveats:
+      - x86_64 and aarch64 only.
+      - The `unless` guard checks /usr/local/terraform_docs (underscore), which never exists, so the archive is re-checked on every run.
+
+  # --- security --------------------------------------------------------------
+
+  aquasecurity.trivy:
+    name: Trivy
+    one_liner: Trivy, a security scanner for vulnerabilities, misconfigurations, secrets and SBOMs in containers, Kubernetes and code.
+    category: security
+    logo: trivy
+    upstream: https://github.com/aquasecurity/trivy
+    installs: >-
+      Adds the aquasecurity.github.io/trivy-repo APT (or YUM) repository with its signing key and installs the
+      trivy package.
+    paths:
+      - /etc/apt/sources.list.d/trivy.list
+      - /etc/apt/keyrings/trivy-archive-keyring.gpg
+    commands:
+      - trivy
+    teardown: "No teardown.sls: with the toggle off the trivy package is removed and the repository entry is deleted."
+    caveats:
+      - The package version is not pinned; defaults.yaml `version` is informational and the latest package from the repository is installed.
+      - The RedHat repository is added with gpgcheck disabled.
+
+  falcosecurity.falco:
+    name: Falco
+    one_liner: Falco, a cloud-native runtime security tool that detects threats from Linux kernel events.
+    category: security
+    logo: falco
+    upstream: https://github.com/falcosecurity/falco
+    installs: >-
+      Adds the download.falco.org APT (or YUM) repository with the Falco signing key and installs the falco
+      package at the pinned version, together with the kernel headers for the running kernel.
+    paths:
+      - /etc/apt/sources.list.d/falcosecurity.list
+      - /etc/apt/keyrings/falco-archive-keyring.gpg
+    commands:
+      - falco
+    teardown: "No teardown.sls: with the toggle off the falco and kernel header packages are removed and the repository entry is deleted."
+    caveats:
+      - Skipped entirely on WSL2 kernels (kernel release ending in WSL2).
+      - Needs headers for the running kernel (linux-headers-<kernel> or kernel-devel-<kernel>).
+
+  kyverno.cli:
+    name: Kyverno CLI
+    one_liner: Kyverno CLI, for testing and applying Kyverno Kubernetes policies outside a cluster.
+    category: security
+    logo: kyverno
+    upstream: https://github.com/kyverno/kyverno
+    installs: >-
+      Downloads the kyverno-cli linux tarball from the kyverno/kyverno GitHub release, verified against
+      checksums.txt, extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/kyverno/<version>
+      - /usr/local/bin/kyverno
+      - /etc/bash_completion.d/kyverno
+    commands:
+      - kyverno
+    teardown: Removes /usr/local/kyverno/<version> and /usr/local/bin/kyverno (the bash completion file stays).
+    caveats:
+      - x86_64 and aarch64 only.
+
+  openpolicyagent.cli:
+    name: Open Policy Agent
+    one_liner: Open Policy Agent (opa), a general-purpose policy engine using the Rego language.
+    category: security
+    logo: openpolicyagent
+    upstream: https://github.com/open-policy-agent/opa
+    installs: >-
+      Downloads the opa_linux binary from the open-policy-agent/opa GitHub release, verified against its .sha256
+      file, into a versioned directory and links it.
+    paths:
+      - /usr/local/open-policy-agent/<version>/opa
+      - /usr/local/bin/opa
+    commands:
+      - opa
+    teardown: Removes /usr/local/bin/opa. It targets /usr/local/opa/<version>, not the real install directory, so /usr/local/open-policy-agent/<version> stays.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  openpolicyagent.conftest:
+    name: Conftest
+    one_liner: Conftest, a tool for testing structured configuration files against Open Policy Agent Rego policies.
+    category: security
+    logo: openpolicyagent
+    upstream: https://github.com/open-policy-agent/conftest
+    installs: >-
+      Installs the conftest .deb (or .rpm) straight from the open-policy-agent/conftest GitHub release with
+      pkg.installed sources.
+    paths: []
+    commands:
+      - conftest
+    teardown: "No teardown.sls: with the toggle off the state removes a package named mccli, not conftest, so conftest stays installed."
+    caveats:
+      - x86_64 and aarch64 only.
+      - "pillar.sls.example spells the toggle `enable: true` (typo); the default (enabled: true) applies."
+
+  scorecard.cli:
+    name: OpenSSF Scorecard
+    one_liner: OpenSSF Scorecard, which computes security health metrics for open-source projects.
+    category: security
+    logo: openssf
+    upstream: https://github.com/ossf/scorecard
+    installs: >-
+      Downloads the scorecard linux tarball from the ossf/scorecard GitHub release, verified against
+      scorecard_checksums.txt, extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/scorecard/<version>
+      - /usr/local/bin/scorecard
+      - /etc/bash_completion.d/scorecard
+    commands:
+      - scorecard
+    teardown: Removes /usr/local/scorecard/<version>, /usr/local/bin/scorecard and the bash completion file.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  sops.cli:
+    name: SOPS
+    one_liner: SOPS, an editor of encrypted files supporting YAML, JSON, ENV, INI and binary formats.
+    category: security
+    logo: sops
+    upstream: https://github.com/getsops/sops
+    installs: >-
+      Downloads the sops linux binary from the getsops/sops GitHub release, verified against the release
+      checksums file, into a versioned directory and links it.
+    paths:
+      - /usr/local/sops/<version>/sops
+      - /usr/local/bin/sops
+    commands:
+      - sops
+    teardown: Removes /usr/local/sops/<version> and /usr/local/bin/sops.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  kubernetes.bom:
+    name: bom
+    one_liner: bom, a Kubernetes SIG utility that generates SPDX-compliant software bills of materials.
+    category: security
+    logo: kubernetes
+    upstream: https://github.com/kubernetes-sigs/bom
+    installs: >-
+      Downloads the bom linux binary from the kubernetes-sigs/bom GitHub release, verified against checksums.txt,
+      into a versioned directory and links it.
+    paths:
+      - /usr/local/bom/<version>/bom
+      - /usr/local/bin/bom
+    commands:
+      - bom
+    teardown: Removes /usr/local/bom/<version> and /usr/local/bin/bom.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  # --- serverless ------------------------------------------------------------
+
+  openfaas.cli:
+    name: faas-cli
+    one_liner: faas-cli, the OpenFaaS CLI for building, deploying and invoking serverless functions.
+    category: serverless
+    logo: openfaas
+    upstream: https://github.com/openfaas/faas-cli
+    installs: >-
+      Downloads the faas-cli binary from the openfaas/faas-cli GitHub release, verified against its .sha256 file,
+      into a versioned directory and links it.
+    paths:
+      - /usr/local/openfaas/<version>
+      - /usr/local/bin/faas-cli (faas-cli-arm64 on aarch64)
+    commands:
+      - faas-cli
+    teardown: Removes /usr/local/openfaas/<version>. It targets /usr/local/bin/openfaas, so the faas-cli link stays (dangling).
+    caveats:
+      - x86_64 and aarch64 only.
+      - On aarch64 the command is named faas-cli-arm64.
+
+  fission.cli:
+    name: Fission CLI
+    one_liner: Fission CLI, for fast and simple serverless functions on Kubernetes.
+    category: serverless
+    logo: fission
+    upstream: https://github.com/fission/fission
+    installs: >-
+      Downloads the fission linux binary from the fission/fission GitHub release into a versioned directory and
+      links it.
+    paths:
+      - /usr/local/fission/<version>
+      - /usr/local/bin/fission
+    commands:
+      - fission
+    teardown: Removes /usr/local/fission/<version> and /usr/local/bin/fission.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "skip_verify: true is set (the source_hash points at a .sig file), so the download is not checked."
+
+  nuclio.cli:
+    name: nuctl
+    one_liner: nuctl, the CLI for Nuclio, a high-performance serverless event and data processing platform.
+    category: serverless
+    logo: nuclio
+    upstream: https://github.com/nuclio/nuclio
+    installs: >-
+      Downloads the nuctl linux binary from the nuclio/nuclio GitHub release into a versioned directory and links
+      it.
+    paths:
+      - /usr/local/nuclio/<version>
+      - /usr/local/bin/nuctl
+    commands:
+      - nuctl
+    teardown: Removes /usr/local/nuclio/<version> and /usr/local/bin/nuctl.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "The binary is downloaded with skip_verify: true (no checksum check)."
+
+  # --- observability ---------------------------------------------------------
+
+  prometheus.cli:
+    name: Prometheus
+    one_liner: Prometheus server and promtool, the monitoring system and time series database.
+    category: observability
+    logo: prometheus
+    upstream: https://github.com/prometheus/prometheus
+    installs: >-
+      Downloads the prometheus linux tarball from the prometheus/prometheus GitHub release, verified against
+      sha256sums.txt, extracts it to a versioned directory, links prometheus and promtool and writes bash
+      completion for both.
+    paths:
+      - /usr/local/prometheus/<version>
+      - /usr/local/bin/prometheus
+      - /usr/local/bin/promtool
+      - /etc/bash_completion.d/prometheus
+      - /etc/bash_completion.d/promtool
+    commands:
+      - prometheus
+      - promtool
+    teardown: Removes the version directory, both links and both bash completion files.
+    caveats:
+      - x86_64 and aarch64 only.
+      - No systemd service is created; the binaries are only placed on PATH.
+
+  pixie.cli:
+    name: Pixie CLI
+    one_liner: Pixie CLI (px), for instant Kubernetes-native application observability.
+    category: observability
+    logo: pixie
+    upstream: https://github.com/pixie-io/pixie
+    installs: >-
+      Downloads the cli_linux_amd64 binary from the pixie-io/pixie GitHub release, verified against its .sha256
+      file, into a versioned directory, links it as px and writes bash completion.
+    paths:
+      - /usr/local/pixie/<version>/px
+      - /usr/local/bin/px
+      - /etc/bash_completion.d/pixie
+    commands:
+      - px
+    teardown: Removes /usr/local/pixie/<version>, /usr/local/bin/px and the bash completion file.
+    caveats:
+      - x86_64 only; the state fails on other architectures.
+
+  opencost.cli:
+    name: kubectl-cost
+    one_liner: kubectl-cost, a kubectl plugin that reports Kubernetes workload costs from the Kubecost or OpenCost API.
+    category: observability
+    logo: opencost
+    upstream: https://github.com/kubecost/kubectl-cost
+    installs: >-
+      Downloads the kubectl-cost-linux-amd64 tarball from the kubecost/kubectl-cost GitHub release, extracts it
+      to a versioned directory and links the plugin binary.
+    paths:
+      - /usr/local/opencost/<version>
+      - /usr/local/bin/kubectl-cost
+    commands:
+      - kubectl-cost
+      - kubectl cost
+    teardown: Removes /usr/local/opencost/<version> and /usr/local/bin/kubectl-cost.
+    caveats:
+      - x86_64 only; the state fails on other architectures.
+      - "The tarball is downloaded with skip_verify: true (no checksum check)."
+
+  sloth.cli:
+    name: Sloth
+    one_liner: Sloth, a generator of Prometheus SLO recording and alerting rules from simple SLO specs.
+    category: observability
+    logo: _placeholder
+    upstream: https://github.com/slok/sloth
+    installs: >-
+      Downloads the sloth-linux binary from the slok/sloth GitHub release, verified against checksums.txt, into a
+      versioned directory and links it.
+    paths:
+      - /usr/local/sloth/<version>/sloth
+      - /usr/local/bin/sloth
+    commands:
+      - sloth
+    teardown: Removes /usr/local/sloth/<version> and /usr/local/bin/sloth.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  openslo.oslo.cli:
+    name: oslo
+    one_liner: oslo, the CLI for validating and converting OpenSLO specification files.
+    category: observability
+    logo: openslo
+    upstream: https://github.com/OpenSLO/oslo
+    installs: >-
+      Downloads the oslo_linux tarball from the OpenSLO/oslo GitHub release, verified against the release
+      checksums file, extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/oslo/<version>
+      - /usr/local/bin/oslo
+      - /etc/bash_completion.d/oslo
+    commands:
+      - oslo
+    teardown: Removes /usr/local/oslo/<version>, /usr/local/bin/oslo and the bash completion file.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  # --- data ------------------------------------------------------------------
+
+  minio.cli:
+    name: MinIO Client
+    one_liner: MinIO Client (mcli), a command-line tool for S3-compatible object storage.
+    category: data
+    logo: minio
+    upstream: https://github.com/minio/mc
+    installs: >-
+      Installs the mcli .deb (or .rpm) straight from dl.min.io with pkg.installed sources.
+    paths: []
+    commands:
+      - mcli
+    teardown: "No teardown.sls: with the toggle off the state removes a package named mccli, not mcli, so the client stays installed."
+    caveats:
+      - x86_64 and aarch64 only.
+      - The package installs the client as mcli, not mc.
+      - The version uses MinIO's timestamp build string and is not managed by Renovate.
+
+  rclone.cli:
+    name: rclone
+    one_liner: rclone, which syncs files and directories to and from cloud storage providers.
+    category: data
+    logo: rclone
+    upstream: https://github.com/rclone/rclone
+    installs: >-
+      Installs the rclone .deb (or .rpm) straight from the rclone/rclone GitHub release with pkg.installed sources.
+    paths: []
+    commands:
+      - rclone
+    teardown: "No teardown.sls: with the toggle off the rclone package is removed."
+    caveats:
+      - x86_64 and aarch64 only.
+
+  microsoft.mssql.cli:
+    name: SQL Server command-line tools
+    one_liner: Microsoft SQL Server ODBC drivers 17 and 18 with the sqlcmd and bcp command-line tools.
+    category: data
+    logo: microsoftsqlserver
+    upstream: https://learn.microsoft.com/en-us/sql/tools/sqlcmd/sqlcmd-utility
+    installs: >-
+      Adds the packages.microsoft.com prod repository and installs msodbcsql17, mssql-tools, msodbcsql18 and
+      mssql-tools18 at pinned versions with ACCEPT_EULA=Y, plus unixODBC and FreeTDS development packages. Writes
+      /etc/odbcinst.ini.
+    paths:
+      - /etc/apt/sources.list.d/msprod.list
+      - /etc/apt/keyrings/microsoft-sql-archive-keyring.gpg
+      - /etc/odbcinst.ini
+      - /opt/mssql-tools/bin
+      - /opt/mssql-tools18/bin
+    commands:
+      - sqlcmd
+      - bcp
+    teardown: "No teardown.sls: with the toggle off the driver, tools and ODBC packages are removed, along with the repository entry and /etc/odbcinst.ini."
+    caveats:
+      - Installing the packages accepts the Microsoft EULA (ACCEPT_EULA=Y).
+      - sqlcmd and bcp live in /opt/mssql-tools*/bin, which is not added to PATH by this state.
+      - Versions are not managed by Renovate.
+      - pillar.sls.example has no block for this state; the key is microsoft:mssql:cli.
+
+  # --- devtools --------------------------------------------------------------
+
+  github.cli:
+    name: GitHub CLI
+    one_liner: GitHub CLI (gh), GitHub on the command line, from GitHub's official package repository.
+    category: devtools
+    logo: github
+    upstream: https://github.com/cli/cli
+    installs: >-
+      Adds the cli.github.com/packages APT (or YUM) repository with its keyring and installs the gh package at the
+      pinned version.
+    paths:
+      - /etc/apt/sources.list.d/githubcli.list
+      - /etc/apt/keyrings/githubcli-archive-keyring.gpg
+    commands:
+      - gh
+    teardown: "No teardown.sls: with the toggle off the gh package is removed and the repository entry is deleted."
+    caveats:
+      - The RedHat repository is added with gpgcheck disabled.
+
+  gitlab.cli:
+    name: GitLab CLI
+    one_liner: GitLab CLI (glab), for working with GitLab merge requests, issues and pipelines from the terminal.
+    category: devtools
+    logo: gitlab
+    upstream: https://gitlab.com/gitlab-org/cli
+    installs: >-
+      Downloads the glab linux tarball from the gitlab-org/cli GitLab release, verified against checksums.txt,
+      extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/glab/<version>
+      - /usr/local/bin/glab
+      - /etc/bash_completion.d/glab
+    commands:
+      - glab
+    teardown: Removes /usr/local/glab/<version>, /usr/local/bin/glab and the bash completion file.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  go.sdk:
+    name: Go
+    one_liner: The Go programming language toolchain from go.dev.
+    category: devtools
+    logo: go
+    upstream: https://go.dev
+    installs: >-
+      Downloads the go<version>.linux tarball from go.dev/dl, extracts it to a versioned directory and links go
+      and gofmt.
+    paths:
+      - /usr/local/go/<version>/go
+      - /usr/local/bin/go
+      - /usr/local/bin/gofmt
+    commands:
+      - go
+      - gofmt
+    teardown: "No teardown.sls: disabling stops managing it; files stay."
+    toggle_note: "init.sls always includes .install, so go:sdk:enabled has no effect and Go is installed on every highstate."
+    caveats:
+      - x86_64 and aarch64 only (override with go:sdk:architecture).
+      - "The tarball is downloaded with skip_verify: true; the checksum in defaults.yaml is not used."
+
+  nvm.cli:
+    name: nvm
+    one_liner: nvm (Node Version Manager), a POSIX shell script to install and switch between Node.js versions.
+    category: devtools
+    logo: nvm
+    upstream: https://github.com/nvm-sh/nvm
+    installs: >-
+      Downloads nvm.sh and bash_completion for the pinned tag from raw.githubusercontent.com into a versioned
+      directory and adds /etc/profile.d/nvm.sh, which sets NVM_DIR and sources both files for login shells.
+    paths:
+      - /usr/local/nvm/<version>/nvm.sh
+      - /usr/local/nvm/<version>/bash_completion
+      - /etc/profile.d/nvm.sh
+    commands:
+      - nvm (shell function)
+    teardown: Removes /usr/local/nvm/<version> and /etc/profile.d/nvm.sh.
+    caveats:
+      - "Both files are downloaded with skip_verify: true (no checksum check)."
+      - nvm is a shell function, available only in shells that source /etc/profile.d/nvm.sh.
+      - NVM_DIR is root-owned, so installing Node versions with nvm needs write access to it.
+
+  uv.cli:
+    name: uv
+    one_liner: uv, an extremely fast Python package and project manager written in Rust.
+    category: devtools
+    logo: uv
+    upstream: https://github.com/astral-sh/uv
+    installs: >-
+      Downloads the uv tarball for the platform from the astral-sh/uv GitHub release, verified against its
+      per-asset .sha256 file, extracts it to a versioned directory and links uv and uvx.
+    paths:
+      - /usr/local/uv/versions/<version>
+      - /usr/local/bin/uv
+      - /usr/local/bin/uvx
+    commands:
+      - uv
+      - uvx
+    teardown: Removes the uv and uvx links and /usr/local/uv.
+    caveats:
+      - x86_64 and aarch64 only (glibc builds).
+
+  bun.cli:
+    name: Bun
+    one_liner: Bun, a fast all-in-one JavaScript runtime, bundler, test runner and package manager.
+    category: devtools
+    logo: bun
+    upstream: https://github.com/oven-sh/bun
+    installs: >-
+      Downloads the bun zip for the platform from the oven-sh/bun GitHub release, verified against SHASUMS256.txt,
+      extracts it to a versioned directory and links bun and bunx.
+    paths:
+      - /usr/local/bun/versions/<version>
+      - /usr/local/bin/bun
+      - /usr/local/bin/bunx
+    commands:
+      - bun
+      - bunx
+    teardown: Removes the bun and bunx links and /usr/local/bun.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "On x86_64 CPUs without AVX2 the baseline build is used (bun:variant auto); set default or baseline to force one."
+
+  yq.cli:
+    name: yq
+    one_liner: yq, a portable command-line YAML, JSON, XML, CSV and TOML processor.
+    category: devtools
+    logo: _placeholder
+    upstream: https://github.com/mikefarah/yq
+    installs: >-
+      Downloads the yq_linux binary from the mikefarah/yq GitHub release into a versioned directory and links it.
+    paths:
+      - /usr/local/yq/<version>/yq
+      - /usr/local/bin/yq
+    commands:
+      - yq
+    teardown: Removes /usr/local/yq/<version> and /usr/local/bin/yq.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "skip_verify: true is set, so the published checksums file is not checked."
+
+  go-task.cli:
+    name: Task
+    one_liner: Task (go-task), a task runner and build tool driven by a simple Taskfile.yml.
+    category: devtools
+    logo: task
+    upstream: https://github.com/go-task/task
+    installs: >-
+      Downloads the task_linux tarball from the go-task/task GitHub release, verified against task_checksums.txt,
+      extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/gotask/<version>
+      - /usr/local/bin/task
+      - /etc/bash_completion.d/task
+    commands:
+      - task
+    teardown: Removes /usr/local/gotask/<version>, /usr/local/bin/task and the bash completion file.
+    caveats:
+      - x86_64 and aarch64 only.
+      - defaults.yaml has no Renovate annotation, so the version is bumped by hand.
+      - The pillar key is gotask:cli.
+
+  prek.cli:
+    name: prek
+    one_liner: prek, a fast Git hook manager written in Rust and a drop-in alternative to pre-commit.
+    category: devtools
+    logo: prek
+    upstream: https://github.com/j178/prek
+    installs: >-
+      Downloads the prek tarball for the platform from the j178/prek GitHub release, verified against its
+      per-asset .sha256 file, extracts it to a versioned directory, links the binary and writes bash completion.
+    paths:
+      - /usr/local/prek/<version>
+      - /usr/local/bin/prek
+      - /etc/bash_completion.d/prek
+    commands:
+      - prek
+    teardown: Removes the bash completion file, /usr/local/bin/prek and /usr/local/prek.
+    caveats:
+      - x86_64 and aarch64 only (glibc builds).
+
+  # --- ai --------------------------------------------------------------------
+
+  kiro.cli:
+    name: Kiro CLI
+    one_liner: Kiro CLI (kiro-cli), the terminal client for Kiro's AI coding agent.
+    category: ai
+    logo: kiro
+    upstream: https://kiro.dev/cli/
+    installs: >-
+      Downloads the versioned kirocli zip for the architecture and libc from prod.download.cli.kiro.dev, verified
+      against the SHA-256 pinned in defaults.yaml, extracts it to a versioned directory and links kiro-cli.
+      Removes the legacy 2.x kiro-cli-chat and kiro-cli-term links.
+    paths:
+      - /usr/local/kirocli/versions/<version>
+      - /usr/local/bin/kiro-cli
+    commands:
+      - kiro-cli
+    teardown: Removes the kiro-cli, kiro-cli-chat and kiro-cli-term links and /usr/local/kirocli.
+    caveats:
+      - x86_64 and aarch64 only.
+      - Not managed by Renovate; update version and the sha256 map by hand from the stable manifest.json.
+
+  kiro.crew:
+    name: KiroCrew
+    one_liner: KiroCrew, a persistent self-improving development workspace, run natively, in Docker or in a Kata micro-VM.
+    category: ai
+    logo: kiro
+    upstream: https://github.com/kirodotdev/KiroCrew
+    readme: kiro/crew/README.md
+    installs: >-
+      In native mode, installs the KiroCrew .deb (or .rpm) from the kirodotdev/KiroCrew GitHub release and, with
+      the service enabled, runs `kirocrew service install` as a non-root user. In docker mode, runs the
+      ghcr.io/kirodotdev/kirocrew image as a systemd-managed container; in kata mode, runs it with nerdctl in a
+      Kata Containers micro-VM behind a systemd socket proxy. Optional Piper text-to-speech voice in container
+      modes.
+    paths:
+      - /usr/local/bin/kirocrew-docker-login, kirocrew-docker-token (docker mode)
+      - /usr/local/bin/kirocrew-kata-login, kirocrew-kata-token (kata mode)
+      - /etc/systemd/system/kirocrew-docker.service (docker mode)
+      - /etc/systemd/system/kirocrew-kata.service and kirocrew-kata-proxy units (kata mode)
+      - /var/lib/kirocrew (kata mode home and shared workspace)
+    commands:
+      - kirocrew (native mode)
+      - kirocrew-docker-login
+      - kirocrew-docker-token
+      - kirocrew-kata-login
+      - kirocrew-kata-token
+    teardown: Removes the kirocrew package and the service of each mode that is not selected; switching mode tears the previous one down.
+    caveats:
+      - The kirocrew package is installed only in native mode; docker and kata modes remove it.
+      - "kiro:crew:service:user must name a non-root user for the native service."
+      - Kata mode includes kata-containers.kata-containers and containerd.nerdctl.
+      - Mounting ~/.aws into the container hands your AWS credentials to the agent.
+
+  github.copilot:
+    name: GitHub Copilot app
+    one_liner: GitHub Copilot desktop app for Linux, installed as an AppImage with a desktop entry.
+    category: ai
+    logo: githubcopilot
+    upstream: https://github.com/github/app
+    installs: >-
+      Downloads GitHub-Copilot-linux-x64.AppImage from gh.io/copilot-app-linux (the latest github/app release),
+      links it as github-copilot and adds a desktop entry.
+    paths:
+      - /opt/github-copilot/GitHub-Copilot-linux-x64.AppImage
+      - /usr/local/bin/github-copilot
+      - /usr/share/applications/github-copilot.desktop
+    commands:
+      - github-copilot
+    teardown: Removes the AppImage, the launcher link, the desktop entry and /opt/github-copilot.
+    caveats:
+      - x86_64 only (no architecture guard).
+      - Tracks the rolling latest release; the file is downloaded once and never updated by the state.
+      - "The AppImage is downloaded with skip_verify: true (no checksum check)."
+      - AppImages need FUSE (libfuse2) to run.
+
+  google.antigravity.cli:
+    name: Antigravity CLI
+    one_liner: Antigravity CLI (agy), which brings Google's Antigravity agent harness to the terminal.
+    category: ai
+    logo: _placeholder
+    upstream: https://github.com/google-antigravity/antigravity-cli
+    installs: >-
+      Downloads the agy_cli tarball for the platform (musl build when detected) from the
+      google-antigravity/antigravity-cli GitHub release, extracts it to a versioned directory and links it as agy.
+    paths:
+      - /usr/local/antigravity/<version>
+      - /usr/local/bin/agy
+    commands:
+      - agy
+    teardown: Removes /etc/bash_completion.d/agy, /usr/local/bin/agy and /usr/local/antigravity.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "The tarball is downloaded with skip_verify: true (no checksum check)."
+      - Bash completion is off by default because upstream documents no completion subcommand.
+
+  goose.cli:
+    name: goose
+    one_liner: goose, Block's open-source, extensible on-machine AI agent that works with any LLM.
+    category: ai
+    logo: goose
+    upstream: https://github.com/block/goose
+    installs: >-
+      Downloads the goose tarball for the platform from the block/goose GitHub release, extracts it to a
+      versioned directory and links the binary.
+    paths:
+      - /usr/local/goose/versions/<version>
+      - /usr/local/bin/goose
+    commands:
+      - goose
+    teardown: Removes /usr/local/bin/goose and /usr/local/goose.
+    caveats:
+      - x86_64 and aarch64 only (glibc builds).
+      - "The tarball is downloaded with skip_verify: true (no checksum check)."
+
+  oh-my-pi.cli:
+    name: oh-my-pi
+    one_liner: oh-my-pi (omp), a terminal coding agent with the IDE wired in.
+    category: ai
+    logo: oh-my-pi
+    upstream: https://github.com/can1357/oh-my-pi
+    readme: oh-my-pi/cli/README.md
+    installs: >-
+      Downloads the omp binary for the platform (musl build on Alpine) from the can1357/oh-my-pi GitHub release,
+      verified against SHA256SUMS.txt, into a versioned directory, links it and writes bash completion.
+    paths:
+      - /usr/local/oh-my-pi/<version>/omp
+      - /usr/local/bin/omp
+      - /etc/bash_completion.d/omp
+    commands:
+      - omp
+    teardown: Removes the bash completion file, /usr/local/bin/omp and /usr/local/oh-my-pi.
+    caveats:
+      - x86_64 and aarch64 only.
+
+  codegraph.cli:
+    name: CodeGraph
+    one_liner: CodeGraph, a local pre-indexed code knowledge graph that gives AI coding agents fewer-token code context.
+    category: ai
+    logo: codegraph
+    upstream: https://github.com/colbymchenry/codegraph
+    installs: >-
+      Downloads the codegraph tarball for the platform from the colbymchenry/codegraph GitHub release, extracts it
+      to a versioned directory and links bin/codegraph.
+    paths:
+      - /usr/local/codegraph/versions/<version>
+      - /usr/local/bin/codegraph
+    commands:
+      - codegraph
+    teardown: Removes /usr/local/bin/codegraph and /usr/local/codegraph.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "The tarball is downloaded with skip_verify: true (no checksum check)."
+
+  multica.cli:
+    name: Multica CLI
+    one_liner: Multica CLI and daemon, a shared task board where people and AI coding agents work as teammates.
+    category: ai
+    logo: multica
+    upstream: https://github.com/multica-ai/multica
+    installs: >-
+      Downloads the multica-cli linux tarball from the multica-ai/multica GitHub release, verified against
+      checksums.txt, extracts it to a versioned directory, links the binary and writes bash completion. Installs a
+      multica systemd unit and starts it once `multica login` has written the config file.
+    paths:
+      - /usr/local/multica/<version>
+      - /usr/local/bin/multica
+      - /etc/bash_completion.d/multica
+      - /etc/systemd/system/multica.service
+    commands:
+      - multica
+    teardown: Stops and disables the multica service and removes its unit, the version directory and /usr/local/bin/multica.
+    caveats:
+      - x86_64 and aarch64 only.
+      - "The service stays stopped until you run `multica login` as the service user (root by default)."
+
+  agentgateway:
+    name: agentgateway
+    one_liner: agentgateway, an agentic proxy for AI agents and MCP servers, run as a systemd service.
+    category: ai
+    logo: agentgateway
+    upstream: https://agentgateway.dev
+    readme: agentgateway/README.md
+    installs: >-
+      Downloads the agentgateway-linux binary from the agentgateway/agentgateway GitHub release, verified against
+      its .sha256 file, into a versioned directory and links it. Creates an agentgateway system user, a config
+      file, a sanitized model catalog and a systemd service, and installs uv and Node.js runtimes for stdio MCP
+      servers. Optionally issues an IAM Roles Anywhere certificate and runs a local AWS credential server.
+    paths:
+      - /usr/local/agentgateway/<version>/agentgateway
+      - /usr/local/bin/agentgateway
+      - /home/agentgateway/.config/agentgateway/config.yaml
+      - /opt/agentgateway (uv, node, cache)
+      - /etc/systemd/system/agentgateway.service
+    commands:
+      - agentgateway
+    teardown: Stops and disables the service, removes the unit, the binary link, /usr/local/agentgateway, /opt/agentgateway and the agentgateway user and group (home directory kept).
+    caveats:
+      - x86_64 and aarch64 only.
+      - The admin, stats and readiness endpoints listen on 0.0.0.0 (ports 15000, 15020, 15021) by default.
+      - "agentgateway:iam_roles_anywhere:enabled needs the CA from aws.iamrolesanywhere.ca."
+
+  agno.agentos:
+    name: Agno AgentOS
+    one_liner: Agno with the AgentOS extra, a Python framework and runtime for building and serving AI agents.
+    category: ai
+    logo: agno
+    upstream: https://github.com/agno-agi/agno
+    pillar_key: agno:agentos
+    installs: >-
+      Installs agno[os] at the pinned version from PyPI with pip.installed.
+    paths: []
+    commands:
+      - agno
+    teardown: Uninstalls the agno package with pip.removed.
+    caveats:
+      - "pip.installed has no bin_env, so on onedir Salt the package lands in Salt's bundled Python (/opt/saltstack/salt/extras-3.x) and the agno command is not on PATH."
+
+  strands.harness:
+    name: Strands harness
+    one_liner: Strands harness, a batteries-included Python agent built on the Strands Harness SDK.
+    category: ai
+    logo: strands
+    upstream: https://github.com/strands-agents/harness-sdk
+    pillar_key: strands:harness
+    installs: >-
+      Installs strands-harness at the pinned version from PyPI into the shared /opt/strands/venv virtualenv
+      created by strands.common.
+    paths:
+      - /opt/strands/venv
+    commands: []
+    teardown: Uninstalls strands-harness from the venv; strands.common removes the venv once harness and evals are both off.
+    caveats:
+      - Python library only; nothing is linked onto PATH.
+      - Includes strands.common.
+
+  strands.evals:
+    name: Strands Evals
+    one_liner: Strands Evals, an evaluation framework for Strands AI agents and LLM applications.
+    category: ai
+    logo: strands
+    upstream: https://github.com/strands-agents/evals
+    pillar_key: strands:evals
+    installs: >-
+      Installs strands-agents-evals at the pinned version from PyPI into the shared /opt/strands/venv virtualenv
+      created by strands.common.
+    paths:
+      - /opt/strands/venv
+      - /opt/strands/venv/bin/strands-evals
+    commands: []
+    teardown: Uninstalls strands-agents-evals from the venv; strands.common removes the venv once harness and evals are both off.
+    caveats:
+      - The strands-evals command stays inside the venv (/opt/strands/venv/bin) and is not linked onto PATH.
+      - Includes strands.common.
+
+  strands.cli:
+    name: Strands CLI
+    one_liner: Strands CLI (strands), for chatting with the Strands harness agent from the terminal.
+    category: ai
+    logo: strands
+    upstream: https://github.com/strands-agents/harness-sdk
+    pillar_key: strands:cli
+    installs: >-
+      Downloads a private Node.js build from nodejs.org, verified against SHASUMS256.txt, then npm-installs
+      @strands-agents/cli at the pinned version under /opt/strands/cli and adds a strands wrapper script.
+    paths:
+      - /opt/strands/node/<node version>
+      - /opt/strands/cli
+      - /usr/local/bin/strands
+    commands:
+      - strands
+    teardown: Removes /usr/local/bin/strands, /opt/strands/cli and /opt/strands/node.
+    caveats:
+      - x86_64 and aarch64 only.
+      - Includes strands.common.
+
+  strands.box:
+    name: Strands Box
+    one_liner: Strands Box, a Rust sandbox that restricts what AI agents can execute, read, write and reach on the network.
+    category: ai
+    logo: strands
+    upstream: https://github.com/strands-agents/box
+    pillar_key: strands:box
+    installs: >-
+      Downloads the box-cli tarball for the platform from the strands-agents/box GitHub release, verified against
+      SHA256SUMS.txt, extracts it to a versioned directory, points a current link at it and links box.
+    paths:
+      - /usr/local/strands-box/versions/<version>
+      - /usr/local/strands-box/current
+      - /usr/local/bin/box
+    commands:
+      - box
+    teardown: Removes /usr/local/bin/box and /usr/local/strands-box.
+    caveats:
+      - x86_64 and aarch64 only.
+      - On Ubuntu 24.04 AppArmor may block unprivileged user namespaces; no AppArmor profile is created.
+
+  strands.common:
+    name: Strands shared environment
+    one_liner: Shared Python virtualenv under /opt/strands used by the Strands harness and evals states.
+    category: ai
+    logo: strands
+    upstream: https://strandsagents.com
+    installs: >-
+      Installs python3-venv and creates the /opt/strands/venv virtualenv with the system python3.
+    paths:
+      - /opt/strands/venv
+    commands: []
+    teardown: Removes /opt/strands/venv, and /opt/strands when strands.cli is also off and nothing else is left in it.
+    toggle_note: "No toggle: installed while strands.harness or strands.evals is enabled, removed otherwise."
+    caveats:
+      - Not listed in top.sls; strands.harness, strands.evals and strands.cli include it.
+
+  aidlc.cli:
+    name: AI-DLC workflows
+    one_liner: AI-DLC (AI-Driven Life Cycle) CLI that adds adaptive workflow steering rules for AI coding agents.
+    category: ai
+    logo: aws
+    upstream: https://github.com/awslabs/aidlc-workflows
+    installs: >-
+      Downloads the aidlc binary and the all-harness runtime tarball from the awslabs/aidlc-workflows GitHub
+      release, both verified against checksums.txt, into a versioned directory and links aidlc.
+    paths:
+      - /usr/local/aidlc/versions/<version>
+      - /usr/local/bin/aidlc
+    commands:
+      - aidlc
+    teardown: Removes /usr/local/bin/aidlc and /usr/local/aidlc.
+    caveats:
+      - x86_64 and aarch64 only.
+      - The system-wide layout is not supported upstream (the official installer is per-user).
+      - Upgrade by bumping version, not with `aidlc update`.
+
+  vllm:
+    name: vLLM
+    one_liner: vLLM, a high-throughput LLM inference and serving engine with an OpenAI-compatible API.
+    category: ai
+    logo: vllm
+    upstream: https://github.com/vllm-project/vllm
+    readme: vllm/README.md
+    installs: >-
+      In native mode (or with the service disabled), pip-installs vllm (CUDA or CPU torch index) or tpu-inference
+      depending on vllm:flavor. In docker mode, runs the vllm/vllm-openai image as a systemd-managed container; in
+      kata mode, runs it with nerdctl in a Kata Containers micro-VM behind a systemd socket proxy.
+    paths:
+      - /etc/systemd/system/vllm-docker.service (docker mode)
+      - /etc/systemd/system/vllm-kata.service and vllm-kata-proxy units (kata mode)
+      - /var/lib/vllm/hf-cache (kata mode)
+    commands:
+      - vllm (native mode)
+    teardown: Uninstalls the pip packages and the service of each mode that is not selected; switching mode tears the previous one down.
+    caveats:
+      - "pip.installed has no bin_env, so on onedir Salt the native package lands in Salt's bundled Python and vllm is not on PATH."
+      - "Docker and kata modes fail until vllm:docker:model or vllm:kata:model names a HuggingFace model."
+      - Docker mode includes docker and, when gpus is set, nvidia.container-toolkit; kata mode is CPU-only.
