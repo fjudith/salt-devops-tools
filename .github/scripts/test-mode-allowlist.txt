@@ -10,3 +10,6 @@ kata-containers.kata-containers kata-containers-containerd-restart # requires th
 # agentgateway-config-file (same module) only creates on a real apply.
 agentgateway agentgateway-config-catalog-source
 agentgateway agentgateway-service # requires the state above
+# pkg.installed installs from the .deb that githubcli-package-file (file.managed,
+# same module) only downloads on a real apply; in test mode the file is missing.
+github.cli githubcli-packages
