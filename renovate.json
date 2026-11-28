@@ -2,7 +2,8 @@
   "extends": [
     "config:recommended",
     ":dependencyDashboard",
-    ":semanticCommits"
+    ":semanticCommits",
+    ":enablePreCommit"
   ],
   "timezone": "UTC",
   "labels": ["dependencies"],

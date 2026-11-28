@@ -2,4 +2,3 @@ opencost:
   enabled: true
   # renovate: datasource=github-releases depName=kubecost/kubectl-cost
   version: 0.6.6
-  

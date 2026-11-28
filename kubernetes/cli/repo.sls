@@ -39,7 +39,7 @@ kubernetes-repo:
     - base_url: https://pkgs.k8s.io/core:/stable:/v{{ kubectl.minor_version }}/rpm/
     - enabled: 1
     - gpgcheck: 1
-    - gpgkey: https://pkgs.k8s.io/core:/stable:/v{{ kubectl.minor_version}}/rpm/repodata/repomd.xml.key
+    - gpgkey: https://pkgs.k8s.io/core:/stable:/v{{ kubectl.minor_version }}/rpm/repodata/repomd.xml.key
     - file: kubernetes.repo
     {%- if grains['saltversioninfo'] >= [2018, 3, 0] %}
     - refresh: True

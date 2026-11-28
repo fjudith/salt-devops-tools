@@ -131,3 +131,6 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+# Agent workflow notes and git worktrees
+.agents/
+.worktrees/

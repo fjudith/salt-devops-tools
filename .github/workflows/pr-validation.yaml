@@ -1,0 +1,145 @@
+---
+# Validate pull requests to main: git hooks and commit messages (prek), a render of
+# every state with all tools enabled and disabled, and `test=True` plus download
+# checks for the states a PR changes. No state is applied for real.
+name: PR validation
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  SALT_VERSION: "3008.2"
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install prek (version from prek/cli/defaults.yaml)
+        run: |
+          version=$(sed -n 's/^ *version: *//p' prek/cli/defaults.yaml)
+          base_url=$(sed -n 's/^ *base_url: *//p' prek/cli/defaults.yaml)
+          asset=prek-x86_64-unknown-linux-gnu.tar.gz
+          cd "$RUNNER_TEMP"
+          curl -fsSLO --retry 3 "$base_url/v$version/$asset"
+          curl -fsSLO --retry 3 "$base_url/v$version/$asset.sha256"
+          sha256sum -c "$asset.sha256"
+          mkdir -p prek
+          tar -xzf "$asset" --strip-components=1 -C prek
+          echo "$RUNNER_TEMP/prek" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/prek/prek" --version
+      - name: Cache prek environments
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/prek
+          key: prek-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Run hooks on all files
+        run: prek run --all-files --show-diff-on-failure
+      - name: Check commit messages (Conventional Commits)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: .github/scripts/commit-msgs.sh "origin/$BASE_REF"
+
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      modules: ${{ steps.modules.outputs.modules }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: List changed modules
+        id: modules
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          .github/scripts/modules.sh --changed "origin/$BASE_REF" | tee modules.txt
+          echo "modules=$(jq -Rcn '[inputs | select(length > 0)]' < modules.txt)" >> "$GITHUB_OUTPUT"
+
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Salt
+        run: .github/scripts/install-salt.sh "$SALT_VERSION"
+      - name: Build pillars (all enabled / all disabled)
+        run: .github/scripts/make-pillars.sh "$RUNNER_TEMP/pillar"
+      - name: Render all modules, all tools enabled
+        run: |
+          mapfile -t modules < <(.github/scripts/modules.sh)
+          .github/scripts/render.sh "$RUNNER_TEMP/pillar/on" "$RUNNER_TEMP/render-on" "${modules[@]}"
+      - name: Render all modules, all tools disabled
+        run: |
+          mapfile -t modules < <(.github/scripts/modules.sh)
+          .github/scripts/render.sh "$RUNNER_TEMP/pillar/off" "$RUNNER_TEMP/render-off" "${modules[@]}"
+
+  test-mode:
+    needs: changes
+    if: needs.changes.outputs.modules != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Salt
+        run: .github/scripts/install-salt.sh "$SALT_VERSION"
+      - name: Build pillars
+        run: .github/scripts/make-pillars.sh "$RUNNER_TEMP/pillar"
+      # The runner image ships some tools (helm, kind, kustomize, pulumi) as regular files in
+      # /usr/local/bin, where the states expect to create symlinks. Remove those runner copies.
+      - name: Remove runner-provided binaries at managed symlink paths
+        run: |
+          git grep -hoE '^[[:space:]]*- name: /usr/local/bin/[A-Za-z0-9._-]+[[:space:]]*$' -- '*.sls' \
+            | sed -E 's/^[[:space:]]*- name: //; s/[[:space:]]+$//' | sort -u \
+            | while read -r path; do
+                if [ -f "$path" ] && [ ! -L "$path" ]; then
+                  echo "removing runner copy: $path"
+                  sudo rm -f "$path"
+                fi
+              done
+      - name: state.apply test=True on changed modules
+        env:
+          MODULES: ${{ join(fromJSON(needs.changes.outputs.modules), ' ') }}
+        run: |
+          read -ra modules <<< "$MODULES"
+          .github/scripts/test-mode.sh "$RUNNER_TEMP/pillar/on" .github/scripts/test-mode-allowlist.txt "${modules[@]}"
+
+  urls:
+    needs: changes
+    if: needs.changes.outputs.modules != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Salt
+        run: .github/scripts/install-salt.sh "$SALT_VERSION"
+      - name: Build pillars
+        run: .github/scripts/make-pillars.sh "$RUNNER_TEMP/pillar"
+      - name: Render changed modules, all tools enabled
+        env:
+          MODULES: ${{ join(fromJSON(needs.changes.outputs.modules), ' ') }}
+        run: |
+          read -ra modules <<< "$MODULES"
+          .github/scripts/render.sh "$RUNNER_TEMP/pillar/on" "$RUNNER_TEMP/render-on" "${modules[@]}"
+      - name: Check download URLs and apt version pins
+        run: .github/scripts/check-urls.py "$RUNNER_TEMP/render-on"

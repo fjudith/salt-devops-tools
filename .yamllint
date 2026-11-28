@@ -1,0 +1,13 @@
+# -*- coding: utf-8 -*-
+# vim: ft=yaml
+extends: default
+
+rules:
+  document-start: disable
+  line-length:
+    max: 160
+  truthy:
+    # GitHub Actions uses an `on:` key.
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1

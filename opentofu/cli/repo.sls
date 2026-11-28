@@ -17,7 +17,7 @@ opentofu-keyrings:
     - name: /etc/apt/keyrings
     - user: root
     - group: root
-    - mode: 0755
+    - mode: "0755"
 
 {% endif %}
 

@@ -9,4 +9,3 @@ ldap:
     - ldap-utils
   redhat:
     - openldap-clients
-  

@@ -25,18 +25,18 @@ scaleway-cli-binary:
     - makedirs: true
     - user: root
     - group: root
-    - mode: 755
+    - mode: "0755"
     - unless: ls /usr/local/scaleway/{{ scw.version }}
 
 scaleway-cli:
   file.symlink:
     - name: /usr/local/bin/scaleway-cli
     - target: /usr/local/scaleway/{{ scw.version }}/scaleway-cli
-    - mode: 755
+    - mode: "0755"
 
 scw:
   file.symlink:
     - name: /usr/local/bin/scw
     - target: /usr/local/scaleway/{{ scw.version }}/scaleway-cli
-    - mode: 755
+    - mode: "0755"
 {% endif %}

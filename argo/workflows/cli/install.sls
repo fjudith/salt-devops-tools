@@ -37,7 +37,7 @@ argo-permissions:
     - name: /usr/local/argo/{{ argo.version }}/argo-linux-{{ bin_arch }}
     - user: root
     - group: root
-    - mode: 755
+    - mode: "0755"
     - replace: False
 
 argo:

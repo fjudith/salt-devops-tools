@@ -2,4 +2,3 @@ yq:
   enabled: true
   # renovate: datasource=github-releases depName=mikefarah/yq
   version: 4.54.3
-  

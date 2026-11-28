@@ -8,7 +8,7 @@
 crossplane-binary:
   file.managed:
     - name: /usr/local/crossplane/{{ crossplane.version }}/crossplane
-    - source: https://cli.crossplane.io/stable/v{{ crossplane.version }}/bin/linux_{{grains["osarch"]}}/crossplane
+    - source: https://cli.crossplane.io/stable/v{{ crossplane.version }}/bin/linux_{{ grains["osarch"] }}/crossplane
     - skip_verify: true
     - makedirs: true
     - user: root

@@ -7,5 +7,3 @@ go:
   # Set explicitly to override (e.g. cross-provisioning).
   architecture: null
   checksum: 031f088e5d955bab8657ede27ad4e3bc5b7c1ba281f05f245bcc304f327c987a
-  
-  
