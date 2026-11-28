@@ -2,4 +2,3 @@ sops:
   enabled: false
   # renovate: datasource=github-releases depName=getsops/sops
   version: 3.13.3
-  

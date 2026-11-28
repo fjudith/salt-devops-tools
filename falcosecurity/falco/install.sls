@@ -11,7 +11,7 @@
 falco-packages:
   pkg.{{ pkgState }}:
     - pkgs:
-        {%- if grains['os_family']|lower in ('debian',) %}     
+        {%- if grains['os_family']|lower in ('debian',) %}
         - linux-headers-{{ grains['kernelrelease'] }}
         - falco: {{ falco.version }}
         {%- elif grains['os_family']|lower in ('redhat',) %}

@@ -2,4 +2,3 @@ eksctl:
   enabled: false
   # renovate: datasource=github-releases depName=eksctl-io/eksctl
   version: 0.231.0
-  

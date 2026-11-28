@@ -2,4 +2,3 @@ falco:
   enabled: false
   # renovate: datasource=github-releases depName=falcosecurity/falco
   version: 0.45.2
-  
