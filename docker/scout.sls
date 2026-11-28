@@ -15,9 +15,8 @@ docker-scout-unsupported-architecture:
   test.fail_without_changes:
     - name: "docker-scout supports x86_64 and aarch64 only (detected: {{ arch }})"
 {%- else %}
-{%- set version_num = scout.version | replace('v', '', 1) %}
-{%- set asset = 'docker-scout_' ~ version_num ~ '_linux_' ~ target ~ '.tar.gz' %}
-{%- set download_url = scout.base_url ~ '/' ~ scout.version ~ '/' ~ asset %}
+{%- set asset = 'docker-scout_' ~ scout.version ~ '_linux_' ~ target ~ '.tar.gz' %}
+{%- set download_url = scout.base_url ~ '/v' ~ scout.version ~ '/' ~ asset %}
 {%- set version_dir = scout.install_dir ~ '/versions/' ~ scout.version %}
 # No hard require on docker-ce-cli: it does not exist in the state tree when
 # docker.cli.enabled is false (pkg.removed still defines it, but the plugin is

@@ -11,7 +11,7 @@ Microsoft SQL Server ODBC drivers 17 and 18 with the sqlcmd and bcp command-line
 | Upstream | <https://learn.microsoft.com/en-us/sql/tools/sqlcmd/sqlcmd-utility> |
 | Pillar key | `microsoft:mssql:cli` |
 | Default in defaults.yaml | disabled |
-| Value in pillar.sls.example | not set |
+| Value in pillar.sls.example | disabled |
 | Applied by top.sls | yes |
 
 ## What it installs
@@ -35,8 +35,8 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `mssql.17.version` | `17.10.1.1` | not managed — mssql-tools ships as apt/yum packages with 4-part (17.x / 18.x) versions from packages.microsoft.com, which has no Renovate datasource. Bump these manually when Microsoft publishes new tool builds. |
-| `mssql.18.version` | `18.1.1.1` | not managed — mssql-tools ships as apt/yum packages with 4-part (17.x / 18.x) versions from packages.microsoft.com, which has no Renovate datasource. Bump these manually when Microsoft publishes new tool builds. |
+| `mssql.17.version` | `17.12.1.1` | not managed — mssql-tools ships as apt/yum packages with 4-part (17.x / 18.x) versions from packages.microsoft.com, which has no Renovate datasource. Bump these manually when Microsoft publishes new tool builds, and bump `lib` with `version` (`dpkg -L msodbcsql18 \| grep lib64`). |
+| `mssql.18.version` | `18.7.2.1` | not managed — mssql-tools ships as apt/yum packages with 4-part (17.x / 18.x) versions from packages.microsoft.com, which has no Renovate datasource. Bump these manually when Microsoft publishes new tool builds, and bump `lib` with `version` (`dpkg -L msodbcsql18 \| grep lib64`). |
 
 ## Enable / disable
 
@@ -63,8 +63,8 @@ No teardown.sls: with the toggle off the driver, tools and ODBC packages are rem
 
 - Installing the packages accepts the Microsoft EULA (ACCEPT_EULA=Y).
 - sqlcmd and bcp live in /opt/mssql-tools*/bin, which is not added to PATH by this state.
-- Versions are not managed by Renovate.
-- pillar.sls.example has no block for this state; the key is microsoft:mssql:cli.
+- Versions are not managed by Renovate; bump the driver library file names (lib) together with the versions.
+- Teardown leaves automatic dependencies (unixodbc, odbcinst, freetds-common and others) and the build packages; apt autoremove removes the former.
 
 ## Source
 

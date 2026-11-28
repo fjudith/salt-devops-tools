@@ -3,6 +3,8 @@
 
 {% from tpldir ~ "/map.jinja" import container_toolkit with context %}
 
+{#- Removes only the packages install.sls names. apt pulls in libnvidia-container1 and
+    libnvidia-container-tools as automatic dependencies; `apt autoremove` removes them. #}
 nvidia-container-toolkit-teardown:
   pkg.removed:
     - pkgs:

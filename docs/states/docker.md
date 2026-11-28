@@ -46,7 +46,7 @@ Commands on PATH:
 | `docker.secrets_engine.version` | `0.11.2` | datasource `deb`, depName `docker-secrets-engine` |
 | `docker.secrets_engine_plugins.version` | `0.11.2` | datasource `deb`, depName `docker-secrets-engine-plugins` |
 | `docker.cagent.version` | `1.23.3` | not tracked by Renovate |
-| `docker.scout_plugin.version` | `v1.29.0` | datasource `github-releases`, depName `docker/scout-cli` |
+| `docker.scout_plugin.version` | `1.29.0` | datasource `github-releases`, depName `docker/scout-cli` |
 
 ## Enable / disable
 

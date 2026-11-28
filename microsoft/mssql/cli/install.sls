@@ -22,6 +22,9 @@ odbc-dependencies:
       - system-lsb-core
       {%- endif %}
 
+{#- When disabled, only the packages named here and in `mssql` are removed. apt pulls in
+    automatic dependencies (unixodbc, odbcinst, libodbc2, libodbcinst2, freetds-common, ...);
+    `apt autoremove` removes them. odbc-dependencies is shared build tooling and stays. #}
 odbc:
   pkg.{{ pkgState }}:
     - pkgs:
@@ -52,6 +55,6 @@ mssql:
       - pkg: odbc
     - pkgs:
       - msodbcsql17: {{ mssql.17.version }}-1
-      - mssql-tools: {{ mssql.17.version }}-1
+      - mssql-tools: {{ mssql.17.tools_version }}-1
       - msodbcsql18: {{ mssql.18.version }}-1
-      - mssql-tools18: {{ mssql.18.version }}-1
+      - mssql-tools18: {{ mssql.18.tools_version }}-1

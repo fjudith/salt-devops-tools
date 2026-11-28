@@ -2,10 +2,13 @@ mssql:
   enabled: false
   # renovate: not managed — mssql-tools ships as apt/yum packages with 4-part
   # (17.x / 18.x) versions from packages.microsoft.com, which has no Renovate
-  # datasource. Bump these manually when Microsoft publishes new tool builds.
+  # datasource. Bump these manually when Microsoft publishes new tool builds,
+  # and bump `lib` with `version` (`dpkg -L msodbcsql18 | grep lib64`).
   17:
-    version: 17.10.1.1
-    minor: 17.10
+    version: 17.12.1.1
+    tools_version: 17.12.1.1
+    lib: 'libmsodbcsql-17.12.so.1.1'
   18:
-    version: 18.1.1.1
-    minor: 18.1
+    version: 18.7.2.1
+    tools_version: 18.7.1.1
+    lib: 'libmsodbcsql-18.7.so.2.1'

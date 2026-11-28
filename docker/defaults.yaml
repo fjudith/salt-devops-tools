@@ -76,7 +76,7 @@ docker:
   scout_plugin:
     enabled: true
     # renovate: datasource=github-releases depName=docker/scout-cli
-    version: v1.29.0
+    version: 1.29.0
     base_url: https://github.com/docker/scout-cli/releases/download
     install_dir: /usr/local/docker-scout
     plugin_dir: /usr/local/lib/docker/cli-plugins

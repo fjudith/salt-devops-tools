@@ -5,7 +5,7 @@
 
 fission-binary:
   file.absent:
-    - name: /usr/local/fission/{{ fission.version }}
+    - name: /usr/local/fission
 
 fission:
   file.absent:

@@ -6,3 +6,8 @@
 
 {#- Merge in salt pillar #}
 {% set kubectl = salt['pillar.get']('kubernetes:cli', default=defaults['kubectl'], merge=True) %}
+{#- pkgs.k8s.io has one repository per minor release: derive it from `version`
+    so a Renovate bump also moves the repository. A pillar `minor_version` wins. #}
+{%- if not kubectl.get('minor_version') %}
+{%- do kubectl.update({'minor_version': (kubectl.version | string).split('.')[:2] | join('.')}) %}
+{%- endif %}

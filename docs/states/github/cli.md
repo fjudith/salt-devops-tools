@@ -2,7 +2,7 @@
 
 # <img src="../../logos/github.svg" width="32" height="32" alt=""> GitHub CLI
 
-GitHub CLI (gh), GitHub on the command line, from GitHub's official package repository.
+GitHub CLI (gh), GitHub on the command line, installed from the cli/cli GitHub release package.
 
 | | |
 |---|---|
@@ -16,12 +16,11 @@ GitHub CLI (gh), GitHub on the command line, from GitHub's official package repo
 
 ## What it installs
 
-Adds the cli.github.com/packages APT (or YUM) repository with its keyring and installs the gh package at the pinned version.
+Downloads the gh .deb (or .rpm) for the pinned version from the cli/cli GitHub release, verifies it against the release checksums file, and installs it with pkg.installed sources. Always removes the cli.github.com APT list and keyring (or the githubcli YUM repository) left by earlier versions of this state.
 
 Paths:
 
-- `/etc/apt/sources.list.d/githubcli.list`
-- `/etc/apt/keyrings/githubcli-archive-keyring.gpg`
+- `/usr/local/gh/<version>`
 
 Commands on PATH:
 
@@ -51,17 +50,19 @@ sudo salt-call --local state.apply github.cli
 
 ## Teardown
 
-No teardown.sls: with the toggle off the gh package is removed and the repository entry is deleted.
+Removes the gh package and /usr/local/gh; the old cli.github.com repository files are removed in both cases.
 
 ## Caveats
 
-- The RedHat repository is added with gpgcheck disabled.
+- x86_64 and aarch64 only.
+- The cli.github.com repository keeps only the latest gh build, so it is not used: an exact pin broke at every release.
+- The package install is skipped when the pinned gh version is already installed.
 
 ## Source
 
 - [github/cli/init.sls](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/github/cli/init.sls)
 - [github/cli/install.sls](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/github/cli/install.sls)
-- [github/cli/repo.sls](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/github/cli/repo.sls)
+- [github/cli/teardown.sls](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/github/cli/teardown.sls)
 - [github/cli/map.jinja](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/github/cli/map.jinja)
 - [github/cli/defaults.yaml](https://github.com/fjudith/salt-ubuntu-devops-tools/blob/main/github/cli/defaults.yaml)
 

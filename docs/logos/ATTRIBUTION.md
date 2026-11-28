@@ -37,7 +37,6 @@ Logos are trademarks of their respective owners. They are used only to identify 
 | `kyverno.svg` | Kyverno | <https://raw.githubusercontent.com/cncf/artwork/9f45c2937e24a9f74cd8c609a45d492844fc5f10/projects/kyverno/icon/color/kyverno-icon-color.svg> | CNCF artwork, Linux Foundation trademark policy | The Linux Foundation |
 | `linux.svg` | Linux | <https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/icons/linux.svg> | CC0-1.0 (Simple Icons 16.38.1) | Linus Torvalds |
 | `microsoftsqlserver.svg` | Microsoft SQL Server | <https://cdn.jsdelivr.net/gh/devicons/devicon@v2.18.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg> | MIT (devicon v2.18.0) | Microsoft Corporation |
-| `minio.svg` | MinIO | <https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/icons/minio.svg> | CC0-1.0 (Simple Icons 16.38.1) | MinIO, Inc. |
 | `multica.svg` | Multica | <https://raw.githubusercontent.com/multica-ai/multica/ad746a6aacb2b27aee4d9ad2ce598d41c3109646/apps/web/public/icons/icon.svg> | Multica License (Apache-2.0 with additional conditions) | Multica |
 | `nuclio.svg` | Nuclio | <https://raw.githubusercontent.com/nuclio/nuclio/e3dab0641de55068145838e749ae08c1b0931ec3/pkg/dashboard/ui/src/images/favicon/safari-pinned-tab.svg> | Apache-2.0 (repository licence) | Iguazio Ltd. |
 | `nvidia.svg` | NVIDIA | <https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/icons/nvidia.svg> | CC0-1.0 (Simple Icons 16.38.1) | NVIDIA Corporation |

@@ -18,7 +18,7 @@ codegraph-unsupported-architecture:
 {% else %}
 
 {% set asset = 'codegraph-' ~ target ~ '.tar.gz' %}
-{% set download_url = codegraph.base_url ~ '/' ~ codegraph.version ~ '/' ~ asset %}
+{% set download_url = codegraph.base_url ~ '/v' ~ codegraph.version ~ '/' ~ asset %}
 {% set version_dir = codegraph.install_dir ~ '/versions/' ~ codegraph.version %}
 
 codegraph-archive:
