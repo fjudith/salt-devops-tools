@@ -5,6 +5,11 @@
 common:
   enabled: true
 
+bleachbit:
+  # BleachBit, a disk space cleaner and privacy tool that removes caches, logs, temporary files and browser history.
+  cli:
+    enabled: false
+
 # vLLM, a high-throughput LLM inference and serving engine with an OpenAI-compatible API.
 vllm:
   enabled: false

@@ -1,0 +1,17 @@
+# -*- coding: utf-8 -*-
+# vim: ft=yaml
+bleachbit:
+  enabled: false
+  # renovate: datasource=github-releases depName=bleachbit/bleachbit
+  version: 6.0.6
+  base_url: https://github.com/bleachbit/bleachbit/releases/download
+  install_dir: /usr/local/bleachbit
+  # Distribution releases with a .deb in the GitHub release, as named in the
+  # asset (bleachbit_<version>-0_all_<release>.deb).
+  releases:
+    - ubuntu2204
+    - ubuntu2404
+    - ubuntu2604
+    - ubuntu2610
+    - debian12
+    - debian13

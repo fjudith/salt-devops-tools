@@ -87,6 +87,27 @@ modules:
     caveats:
       - Configuring sssd.conf and the LDAP server connection is left to you.
 
+  bleachbit.cli:
+    name: BleachBit
+    one_liner: BleachBit, a disk space cleaner and privacy tool that removes caches, logs, temporary files and browser history.
+    category: base
+    logo: bleachbit
+    upstream: https://github.com/bleachbit/bleachbit
+    installs: >-
+      Downloads the bleachbit .deb built for the running distribution release (Ubuntu 22.04, 24.04, 26.04, 26.10,
+      Debian 12 or 13) for the pinned version from the bleachbit/bleachbit GitHub release, verifies it against the
+      release sha256sum file, and installs it with pkg.installed sources. apt pulls in the GTK 3 GObject
+      introspection, libnotify, pkexec and python3-psutil dependencies.
+    paths:
+      - /usr/local/bleachbit/<version>
+    commands:
+      - bleachbit
+    teardown: Removes the bleachbit package and /usr/local/bleachbit. The GTK dependencies stay installed until `apt autoremove`.
+    caveats:
+      - Debian family only; other distributions and releases without a .deb in the GitHub release fail with a clear message.
+      - The package install is skipped when the pinned bleachbit version is already installed; a version change upgrades it, including over the older Ubuntu archive package.
+      - Teardown also removes a bleachbit package installed from the Ubuntu archive.
+      - Renovate does not automerge bleachbit bumps, because upstream publishes some betas as regular (non-prerelease) GitHub releases; check that the release title says stable before merging.
   # --- cloud -----------------------------------------------------------------
 
   aws.cli:

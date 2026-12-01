@@ -16,3 +16,6 @@ github.cli githubcli-packages
 # pkg.installed installs from the .deb that trivy-package-file (file.managed,
 # same module) only downloads on a real apply; in test mode the file is missing.
 aquasecurity.trivy trivy-packages
+# pkg.installed installs from the .deb that bleachbit-package-file (file.managed,
+# same module) only downloads on a real apply; in test mode the file is missing.
+bleachbit.cli bleachbit-packages

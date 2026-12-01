@@ -11,6 +11,7 @@ Logos are trademarks of their respective owners. They are used only to identify 
 | `argo.svg` | Argo | <https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/icons/argo.svg> | CC0-1.0 (Simple Icons 16.38.1) | The Linux Foundation |
 | `aws.svg` | Amazon Web Services | <https://cdn.jsdelivr.net/gh/devicons/devicon@v2.18.0/icons/amazonwebservices/amazonwebservices-original.svg> | AWS corporate mark; SVG via devicon (MIT), trademark owned by Amazon.com, Inc.; used for identification only | Amazon.com, Inc. |
 | `azure.svg` | Microsoft Azure | <https://cdn.jsdelivr.net/gh/devicons/devicon@v2.18.0/icons/azure/azure-original.svg> | MIT (devicon v2.18.0) | Microsoft Corporation |
+| `bleachbit.svg` | BleachBit | <https://raw.githubusercontent.com/bleachbit/bleachbit/5dad07382af9d1ad0f713ae5734c24f4d8b82efc/bleachbit.svg> | GPL-3.0 (repository licence) | Andrew Ziem (BleachBit) |
 | `bun.svg` | Bun | <https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/icons/bun.svg> | CC0-1.0 (Simple Icons 16.38.1) | Oven |
 | `cilium.svg` | Cilium | <https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/icons/cilium.svg> | CC0-1.0 (Simple Icons 16.38.1) | The Linux Foundation |
 | `codegraph.svg` | CodeGraph | <https://raw.githubusercontent.com/colbymchenry/codegraph/aedff9ab7515656b0dc7e21e500f0a28a6c68fe5/site/public/favicon.svg> | MIT (repository licence) | Colby McHenry |

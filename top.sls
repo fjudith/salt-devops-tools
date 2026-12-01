@@ -25,6 +25,7 @@ base:
     - kubernetes.azure.kubelogin
     - kubernetes.kubestack
     - ldap
+    - bleachbit.cli
     - aquasecurity.trivy
     - falcosecurity.falco
     - argo.cd.cli
