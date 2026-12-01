@@ -38,6 +38,11 @@
       "description": "Group the two argo formulas",
       "matchPackageNames": ["argoproj/argo-cd", "argoproj/argo-workflows"],
       "groupName": "argo"
+    },
+    {
+      "description": "No automerge for BleachBit: upstream publishes some betas as non-prerelease GitHub releases with plain vX.Y.Z tags, so check that the release title says stable before merging",
+      "matchPackageNames": ["bleachbit/bleachbit"],
+      "automerge": false
     }
   ]
 }

@@ -12,6 +12,7 @@ Logos are trademarks of their respective owners. They are used only to identify 
 
 | Logo | State | Description | Pillar key | Default (defaults.yaml) | Example pillar |
 |---|---|---|---|---|---|
+| <img src="../logos/bleachbit.svg" width="24" height="24" alt=""> | [BleachBit](bleachbit/cli.md)<br>`bleachbit.cli` | BleachBit, a disk space cleaner and privacy tool that removes caches, logs, temporary files and browser history. | `bleachbit:cli` | disabled | disabled |
 | <img src="../logos/linux.svg" width="24" height="24" alt=""> | [Common base packages](common.md)<br>`common` | Base workstation packages (git, jq, age, unzip, CNI plugins), Python dev tools and kernel/sysctl tuning. | `common` | enabled | enabled |
 | <img src="../logos/_placeholder.svg" width="24" height="24" alt=""> | [LDAP client (SSSD)](ldap.md)<br>`ldap` | SSSD and OpenLDAP client packages for LDAP user authentication and automatic home directory creation. | `ldap` | enabled | enabled |
 

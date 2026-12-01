@@ -31,7 +31,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `antigravity.version` | `1.5.9` | datasource `github-releases`, depName `google-antigravity/antigravity-cli` |
+| `antigravity.version` | `1.5.20` | datasource `github-releases`, depName `google-antigravity/antigravity-cli` |
 
 ## Enable / disable
 

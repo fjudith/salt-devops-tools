@@ -32,7 +32,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `strands.box.version` | `0.3.2` | datasource `github-releases`, depName `strands-agents/box` |
+| `strands.box.version` | `0.3.3` | datasource `github-releases`, depName `strands-agents/box` |
 
 ## Enable / disable
 
