@@ -3,6 +3,6 @@
 trivy:
   enabled: true
   # renovate: datasource=github-releases depName=aquasecurity/trivy
-  version: 0.76.2
+  version: 0.77.0
   base_url: https://github.com/aquasecurity/trivy/releases/download
   install_dir: /usr/local/trivy
