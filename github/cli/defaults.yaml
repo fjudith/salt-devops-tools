@@ -3,6 +3,6 @@
 githubcli:
   enabled: true
   # renovate: datasource=github-releases depName=cli/cli
-  version: 2.106.0
+  version: 2.106.1
   base_url: https://github.com/cli/cli/releases/download
   install_dir: /usr/local/gh
