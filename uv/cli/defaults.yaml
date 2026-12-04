@@ -3,7 +3,7 @@
 uv:
   enabled: true
   # renovate: datasource=github-releases depName=astral-sh/uv
-  version: 0.13.12
+  version: 0.13.13
   base_url: https://github.com/astral-sh/uv/releases/download
   install_dir: /usr/local/uv
   bin_dir: /usr/local/bin
