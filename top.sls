@@ -6,6 +6,7 @@ base:
     - cloud-hypervisor.cloud-hypervisor
     - containerd.containerd
     - containerd.nerdctl
+    - containerd.buildkit
     - docker
     - kata-containers.kata-containers
     - nvidia.container-toolkit

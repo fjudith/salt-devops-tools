@@ -32,7 +32,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `eksctl.version` | `0.231.0` | datasource `github-releases`, depName `eksctl-io/eksctl` |
+| `eksctl.version` | `0.232.0` | datasource `github-releases`, depName `eksctl-io/eksctl` |
 
 ## Enable / disable
 

@@ -35,7 +35,7 @@ Commands on PATH:
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
 | `agentgateway.version` | `1.7.0` | datasource `github-releases`, depName `agentgateway/agentgateway` |
-| `agentgateway.runtimes.uv.version` | `0.13.10` | datasource `github-releases`, depName `astral-sh/uv` |
+| `agentgateway.runtimes.uv.version` | `0.13.13` | datasource `github-releases`, depName `astral-sh/uv` |
 | `agentgateway.runtimes.node.version` | `24.21.0` | datasource `node-version`, depName `node` |
 
 ## Enable / disable

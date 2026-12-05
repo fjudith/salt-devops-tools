@@ -30,7 +30,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `githubcli.version` | `2.104.0` | datasource `github-releases`, depName `cli/cli` |
+| `githubcli.version` | `2.106.1` | datasource `github-releases`, depName `cli/cli` |
 
 ## Enable / disable
 

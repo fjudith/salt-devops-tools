@@ -35,6 +35,7 @@ Logos are trademarks of their respective owners. They are used only to identify 
 | Logo | State | Description | Pillar key | Default (defaults.yaml) | Example pillar |
 |---|---|---|---|---|---|
 | <img src="../logos/_placeholder.svg" width="24" height="24" alt=""> | [Cloud Hypervisor](cloud-hypervisor/cloud-hypervisor.md)<br>`cloud-hypervisor.cloud-hypervisor` | Cloud Hypervisor, a Rust virtual machine monitor for modern cloud workloads, plus virtiofsd. | `cloud-hypervisor:cloud-hypervisor` | disabled | disabled |
+| <img src="../logos/containerd.svg" width="24" height="24" alt=""> | [BuildKit](containerd/buildkit.md)<br>`containerd.buildkit` | BuildKit (buildctl and buildkitd) with a systemd service, so nerdctl build and builder prune work. | `containerd:buildkit` | disabled | disabled |
 | <img src="../logos/containerd.svg" width="24" height="24" alt=""> | [containerd](containerd/containerd.md)<br>`containerd.containerd` | containerd, the industry-standard container runtime, installed as the containerd.io package. | `containerd:containerd` | enabled | enabled |
 | <img src="../logos/containerd.svg" width="24" height="24" alt=""> | [nerdctl](containerd/nerdctl.md)<br>`containerd.nerdctl` | nerdctl, a Docker-compatible CLI for containerd. | `containerd:nerdctl` | disabled | disabled |
 | <img src="../logos/docker.svg" width="24" height="24" alt=""> | [Docker Engine](docker.md)<br>`docker` | Docker Engine, CLI, Buildx, Compose and Scout from Docker's official repository, with a managed daemon.json. | `docker` | n/a (no toggle) | not set |
