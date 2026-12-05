@@ -47,3 +47,30 @@ wsl --shutdown
 ```
 
 Relauch the Ubuntu distribution.
+
+## Reclaim disk space
+
+Repeated state runs leave old tool versions behind. The `scripts/prune-versions.py` script (installed as `prune-versions` by the `maintenance.prune` state) removes them inside Ubuntu. On WSL2 that frees space in the Linux filesystem only. The Windows disk file (`ext4.vhdx`) keeps its size until you compact it.
+
+1. In Ubuntu, delete old versions and return the freed blocks to the virtual disk:
+
+   ```shell
+   sudo prune-versions --apply
+   sudo fstrim -av
+   ```
+
+2. From a CMD or PowerShell prompt, stop the WSL engine:
+
+   ```shell
+   wsl --shutdown
+   ```
+
+3. Compact the disk. Replace the path with the `ext4.vhdx` of your distribution (find it under `%LOCALAPPDATA%\Packages\` or `%LOCALAPPDATA%\wsl\`). Run PowerShell as administrator:
+
+   ```shell
+   Optimize-VHD -Path C:\path\to\ext4.vhdx -Mode Full
+   ```
+
+   `Optimize-VHD` needs the Hyper-V PowerShell module. Without it, run `diskpart` and enter `select vdisk file="C:\path\to\ext4.vhdx"`, `attach vdisk readonly`, `compact vdisk`, `detach vdisk`.
+
+The script never touches Windows. After `--apply` on WSL2 it prints a reminder of these steps.

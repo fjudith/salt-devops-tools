@@ -90,6 +90,26 @@ sudo salt-call --local state.highstate
 sudo salt-call --local  state.highstate --file-root=/srv/salt --pillar-root=/srv/pillar --retcode-passthrough -l info
 ```
 
+## Cleaning up old versions
+Each state run installs the pinned version next to the older ones, so `/usr/local/<tool>/<version>` directories pile up. `scripts/prune-versions.py` keeps the newest 5 versions of each tool and removes the rest. It also prunes stale downloads in `/var/cache/salt/minion/extrn_files` (files that name only versions nothing pins) and runs `apt-get clean` and `autoclean`.
+
+It is a dry run unless you pass `--apply`, and `--apply` needs root:
+```bash
+python3 scripts/prune-versions.py            # list what would be removed and the space it frees
+sudo python3 scripts/prune-versions.py --apply
+sudo python3 scripts/prune-versions.py --apply --keep 3 --tool aws-cli
+```
+It never removes a version that a symlink in `/usr/local/bin` points to, that `defaults.yaml` or the pillar pins, that is the installed `.deb`, or that a running process uses. A tool whose active version cannot be identified is skipped and reported. Only directories that a state in this repository creates are touched. Run it with `--help` for the other options.
+
+To run it weekly, enable the `maintenance.prune` state (it installs `/usr/local/sbin/prune-versions` and a systemd timer; highstate itself never prunes):
+```yaml
+maintenance:
+  prune:
+    enabled: true
+    keep: 5
+```
+On WSL2, freeing space in Ubuntu does not shrink the Windows disk file; see [WSL2.md](./WSL2.md) for `fstrim` and the VHD compaction. Tests: `python3 -m unittest scripts/test_prune_versions.py`.
+
 ## Development
 
 Git hooks are managed with [prek](https://prek.j178.dev), a drop-in replacement for pre-commit. The `prek.cli` state installs it (`prek: cli: enabled: true` in the pillar).

@@ -10,6 +10,13 @@ bleachbit:
   cli:
     enabled: false
 
+maintenance:
+  # Weekly systemd timer that removes old tool versions, stale Salt downloads and the apt cache (scripts/prune-versions.py).
+  prune:
+    enabled: false
+    # keep: 5
+    # on_calendar: weekly
+
 # vLLM, a high-throughput LLM inference and serving engine with an OpenAI-compatible API.
 vllm:
   enabled: false

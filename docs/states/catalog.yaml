@@ -108,6 +108,32 @@ modules:
       - The package install is skipped when the pinned bleachbit version is already installed; a version change upgrades it, including over the older Ubuntu archive package.
       - Teardown also removes a bleachbit package installed from the Ubuntu archive.
       - Renovate does not automerge bleachbit bumps, because upstream publishes some betas as regular (non-prerelease) GitHub releases; check that the release title says stable before merging.
+  maintenance.prune:
+    name: Version pruning
+    one_liner: Weekly timer that removes old versions of the tools installed by Salt, stale Salt downloads and the apt cache, so repeated state runs do not fill the disk.
+    category: base
+    logo: linux
+    upstream: https://github.com/fjudith/salt-ubuntu-devops-tools
+    installs: >-
+      Installs scripts/prune-versions.py as /usr/local/sbin/prune-versions (needs python3-yaml) and a systemd
+      prune-versions.timer that runs `prune-versions --apply --keep 5` weekly. The script keeps the newest 5
+      versions of each versioned install directory that a state in this repository creates, and never removes
+      the version a symlink in /usr/local/bin points to, the version pinned in defaults.yaml or the pillar, the
+      installed .deb version, or a version a running process uses. It also removes cached downloads under
+      /var/cache/salt/minion/extrn_files that name only versions nothing pins, and runs apt-get clean and
+      autoclean. Highstate never runs the script.
+    paths:
+      - /usr/local/sbin/prune-versions
+      - /etc/systemd/system/prune-versions.service
+      - /etc/systemd/system/prune-versions.timer
+    commands:
+      - prune-versions
+    teardown: Stops and disables the timer and removes the script and both unit files. Nothing that was already pruned comes back.
+    caveats:
+      - "Disabled by default. Run `prune-versions` without --apply first; it is a dry run that lists what would be removed and the space it frees."
+      - A tool with no identifiable active version is skipped and reported.
+      - "Tuning in the pillar: keep (default 5), on_calendar (default weekly), repo_dir (default /srv/salt) and pillar_dir (default /srv/pillar)."
+      - "On WSL2 the Windows disk file does not shrink by itself; see docs/WSL2.md for fstrim and the VHD compaction."
   # --- cloud -----------------------------------------------------------------
 
   aws.cli:

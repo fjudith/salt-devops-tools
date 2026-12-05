@@ -27,6 +27,7 @@ base:
     - kubernetes.kubestack
     - ldap
     - bleachbit.cli
+    - maintenance.prune
     - aquasecurity.trivy
     - falcosecurity.falco
     - argo.cd.cli
