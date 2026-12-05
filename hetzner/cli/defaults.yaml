@@ -1,4 +1,4 @@
 hcloud:
   enabled: false
   # renovate: datasource=github-releases depName=hetznercloud/cli
-  version: 1.72.0
+  version: 1.72.1
