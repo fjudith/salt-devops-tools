@@ -1,4 +1,4 @@
 istio:
   enabled: false
   # renovate: datasource=github-releases depName=istio/istio
-  version: 1.32.0
+  version: 1.32.1
