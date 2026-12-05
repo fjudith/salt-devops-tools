@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly prune of old tool versions
+
+[Timer]
+OnCalendar={{ on_calendar }}
+RandomizedDelaySec={{ randomized_delay }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

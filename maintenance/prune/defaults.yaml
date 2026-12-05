@@ -1,0 +1,13 @@
+# -*- coding: utf-8 -*-
+# vim: ft=yaml
+prune:
+  enabled: false
+  # Versions to keep per tool (scripts/prune-versions.py --keep).
+  keep: 5
+  # Salt file root that holds the defaults.yaml files the script reads to find pinned versions.
+  repo_dir: /srv/salt
+  pillar_dir: /srv/pillar
+  bin_path: /usr/local/sbin/prune-versions
+  # systemd OnCalendar expression and random delay for the timer.
+  on_calendar: weekly
+  randomized_delay: 1h

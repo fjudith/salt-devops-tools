@@ -1,0 +1,8 @@
+[Unit]
+Description=Remove old versions of the tools installed by Salt (keep {{ keep }})
+
+[Service]
+Type=oneshot
+ExecStart={{ bin_path }} --apply --keep {{ keep }} --repo {{ repo_dir }} --pillar-dir {{ pillar_dir }}
+Nice=19
+IOSchedulingClass=idle
