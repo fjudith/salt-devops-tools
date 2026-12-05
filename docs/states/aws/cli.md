@@ -33,7 +33,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `awscliv2.version` | `2.40.4` | datasource `github-tags`, depName `aws/aws-cli` |
+| `awscliv2.version` | `2.43.3` | datasource `github-tags`, depName `aws/aws-cli` |
 
 ## Enable / disable
 

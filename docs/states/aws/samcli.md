@@ -31,7 +31,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `samcli.version` | `1.172.1` | datasource `github-releases`, depName `aws/aws-sam-cli` |
+| `samcli.version` | `1.174.1` | datasource `github-releases`, depName `aws/aws-sam-cli` |
 
 ## Enable / disable
 

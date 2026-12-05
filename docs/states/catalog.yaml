@@ -331,6 +331,34 @@ modules:
     caveats:
       - x86_64 and aarch64 only.
       - Included automatically by kiro.crew and vllm in kata mode.
+      - nerdctl build and nerdctl builder prune need containerd.buildkit enabled.
+
+  containerd.buildkit:
+    name: BuildKit
+    one_liner: BuildKit (buildctl and buildkitd) with a systemd service, so nerdctl build and builder prune work.
+    category: containers
+    logo: containerd
+    upstream: https://github.com/moby/buildkit
+    installs: >-
+      Downloads the moby/buildkit linux tarball from the GitHub release, extracts it to a versioned directory,
+      links buildctl and buildkitd, and runs buildkitd as the buildkit systemd service with the containerd worker.
+    paths:
+      - /usr/local/buildkit/versions/<version>
+      - /usr/local/bin/buildctl
+      - /usr/local/bin/buildkitd
+      - /etc/systemd/system/buildkit.service
+      - /run/buildkit/buildkitd.sock
+    commands:
+      - buildctl
+      - buildkitd
+    teardown: Stops and disables the service, removes the unit, the two symlinks, /usr/local/buildkit and /run/buildkit.
+    caveats:
+      - x86_64 and aarch64 only.
+      - Upstream publishes no checksum file, so the download is not verified unless containerd:buildkit:sha256:<arch> is set.
+      - Runs a root daemon; the socket /run/buildkit/buildkitd.sock is root-only and there is no TCP listener.
+      - Requires containerd.service; the containerd worker serves the containerd namespace default only.
+      - Old version directories under /usr/local/buildkit/versions are kept after an upgrade.
+      - buildkitd logs a harmless CDI warning at start (no CDI directories exist), and exits with status 1 on stop; teardown runs systemctl reset-failed so no failed unit is left behind.
 
   docker:
     name: Docker Engine

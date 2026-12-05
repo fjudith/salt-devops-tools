@@ -31,7 +31,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `hcloud.version` | `1.70.2` | datasource `github-releases`, depName `hetznercloud/cli` |
+| `hcloud.version` | `1.72.1` | datasource `github-releases`, depName `hetznercloud/cli` |
 
 ## Enable / disable
 

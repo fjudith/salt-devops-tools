@@ -32,7 +32,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `glab.version` | `1.130.0` | datasource `gitlab-releases`, depName `gitlab-org/cli` |
+| `glab.version` | `1.134.0` | datasource `gitlab-releases`, depName `gitlab-org/cli` |
 
 ## Enable / disable
 

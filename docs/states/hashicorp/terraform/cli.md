@@ -31,7 +31,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `terraform.version` | `1.17.2` | datasource `github-releases`, depName `hashicorp/terraform` |
+| `terraform.version` | `1.17.3` | datasource `github-releases`, depName `hashicorp/terraform` |
 
 ## Enable / disable
 

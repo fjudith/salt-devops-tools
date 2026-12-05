@@ -31,7 +31,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `codegraph.version` | `1.6.5` | datasource `github-releases`, depName `colbymchenry/codegraph` |
+| `codegraph.version` | `1.6.7` | datasource `github-releases`, depName `colbymchenry/codegraph` |
 
 ## Enable / disable
 

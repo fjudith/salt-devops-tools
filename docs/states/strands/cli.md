@@ -33,7 +33,7 @@ Commands on PATH:
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
 | `strands.cli.node.version` | `24.21.0` | datasource `node-version`, depName `node` |
-| `strands.cli.cli.version` | `0.5.0` | datasource `npm`, depName `@strands-agents/cli` |
+| `strands.cli.cli.version` | `0.6.1` | datasource `npm`, depName `@strands-agents/cli` |
 
 ## Enable / disable
 

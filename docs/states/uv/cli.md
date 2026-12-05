@@ -33,7 +33,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `uv.version` | `0.13.10` | datasource `github-releases`, depName `astral-sh/uv` |
+| `uv.version` | `0.13.13` | datasource `github-releases`, depName `astral-sh/uv` |
 
 ## Enable / disable
 

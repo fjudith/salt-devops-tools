@@ -357,12 +357,16 @@ kata-containers:
 # docker daemon depends on it; keep enabled when docker is used.
 # nerdctl (Docker-compatible containerd CLI) is required for the kirocrew `kata`
 # service mode, which uses it for CNI networking and port publishing.
+# nerdctl build and nerdctl builder prune also need the buildkit state below.
 containerd:
   # containerd, the industry-standard container runtime, installed as the containerd.io package.
   containerd:
     enabled: true
   # nerdctl, a Docker-compatible CLI for containerd.
   nerdctl:
+    enabled: false
+  # BuildKit (buildctl + buildkitd), needed for nerdctl build and nerdctl builder prune.
+  buildkit:
     enabled: false
 
 cloud-hypervisor:

@@ -32,7 +32,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `nerdctl.version` | `2.4.2` | datasource `github-releases`, depName `containerd/nerdctl` |
+| `nerdctl.version` | `2.4.3` | datasource `github-releases`, depName `containerd/nerdctl` |
 
 ## Enable / disable
 
@@ -58,6 +58,7 @@ Removes /usr/local/nerdctl, /usr/local/bin/nerdctl and the bash completion file.
 
 - x86_64 and aarch64 only.
 - Included automatically by kiro.crew and vllm in kata mode.
+- nerdctl build and nerdctl builder prune need containerd.buildkit enabled.
 
 ## Source
 
