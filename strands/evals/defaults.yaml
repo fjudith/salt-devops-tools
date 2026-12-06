@@ -4,4 +4,4 @@ strands:
   evals:
     enabled: false
     # renovate: datasource=pypi depName=strands-agents-evals
-    version: 1.13.1
+    version: 1.13.2
