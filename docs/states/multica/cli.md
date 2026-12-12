@@ -33,7 +33,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `multica.version` | `0.14.0` | datasource `github-releases`, depName `multica-ai/multica` |
+| `multica.version` | `0.14.1` | datasource `github-releases`, depName `multica-ai/multica` |
 
 ## Enable / disable
 

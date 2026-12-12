@@ -31,7 +31,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `istio.version` | `1.32.0` | datasource `github-releases`, depName `istio/istio` |
+| `istio.version` | `1.32.1` | datasource `github-releases`, depName `istio/istio` |
 
 ## Enable / disable
 
