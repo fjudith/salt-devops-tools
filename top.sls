@@ -63,6 +63,7 @@ base:
     - crossplane.cli
     - terraform-docs.cli
     - terragrunt.cli
+    - sigstore.cosign
     - opencost.cli
     - multica.cli
     - rclone.cli

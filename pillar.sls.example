@@ -495,6 +495,11 @@ terragrunt:
   cli:
     enabled: true
 
+sigstore:
+  # Cosign, container image and artifact signing, verification and attestation.
+  cosign:
+    enabled: true
+
 firecracker-microvm:
   # Firecracker, a virtual machine monitor for secure and fast microVMs.
   firecracker:
