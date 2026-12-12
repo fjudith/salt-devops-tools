@@ -41,7 +41,7 @@ modules:
 
   common:
     name: Common base packages
-    one_liner: Base workstation packages (git, jq, age, unzip, CNI plugins), Python dev tools and kernel/sysctl tuning.
+    one_liner: Base workstation packages (git, jq, direnv, age, unzip, CNI plugins), Python dev tools and kernel/sysctl tuning.
     category: base
     logo: linux
     upstream: https://github.com/fjudith/salt-ubuntu-devops-tools/tree/main/common
