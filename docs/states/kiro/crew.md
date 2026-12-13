@@ -38,7 +38,7 @@ Commands on PATH:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `kirocrew.version` | `0.14.1` | datasource `github-releases`, depName `kirodotdev/KiroCrew` |
+| `kirocrew.version` | `0.14.2` | datasource `github-releases`, depName `kirodotdev/KiroCrew` |
 
 ## Enable / disable
 

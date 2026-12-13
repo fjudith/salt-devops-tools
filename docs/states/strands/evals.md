@@ -27,7 +27,7 @@ Paths:
 
 | Setting in defaults.yaml | Version | Renovate |
 |---|---|---|
-| `strands.evals.version` | `1.13.1` | datasource `pypi`, depName `strands-agents-evals` |
+| `strands.evals.version` | `1.13.2` | datasource `pypi`, depName `strands-agents-evals` |
 
 ## Enable / disable
 

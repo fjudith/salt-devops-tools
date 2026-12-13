@@ -2,7 +2,7 @@
 
 # <img src="../logos/linux.svg" width="32" height="32" alt=""> Common base packages
 
-Base workstation packages (git, jq, age, unzip, CNI plugins), Python dev tools and kernel/sysctl tuning.
+Base workstation packages (git, jq, direnv, age, unzip, CNI plugins), Python dev tools and kernel/sysctl tuning.
 
 | | |
 |---|---|
