@@ -1,4 +1,4 @@
 crossplane:
   enabled: false
   # renovate: datasource=github-releases depName=crossplane/cli
-  version: 2.5.0
+  version: 2.5.1
