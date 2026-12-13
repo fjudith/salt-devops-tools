@@ -940,13 +940,14 @@ modules:
     upstream: https://github.com/sigstore/cosign
     installs: >-
       Downloads the cosign-linux binary from the sigstore/cosign GitHub release, verified against
-      cosign_checksums.txt, places it in a versioned directory and links it.
+      cosign_checksums.txt, places it in a versioned directory, links it and writes the bash completion.
     paths:
       - /usr/local/cosign/<version>
       - /usr/local/bin/cosign
+      - /etc/bash_completion.d/cosign
     commands:
       - cosign
-    teardown: Removes /usr/local/cosign/<version> and /usr/local/bin/cosign.
+    teardown: Removes /usr/local/cosign/<version>, /usr/local/bin/cosign and /etc/bash_completion.d/cosign.
     caveats:
       - x86_64 and aarch64 only.
 

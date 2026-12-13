@@ -10,3 +10,7 @@ cosign-binary:
 cosign:
   file.absent:
     - name: /usr/local/bin/cosign
+
+cosign-completion:
+  file.absent:
+    - name: /etc/bash_completion.d/cosign

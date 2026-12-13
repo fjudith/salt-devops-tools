@@ -16,12 +16,13 @@ Cosign, container image and artifact signing, verification and attestation from 
 
 ## What it installs
 
-Downloads the cosign-linux binary from the sigstore/cosign GitHub release, verified against cosign_checksums.txt, places it in a versioned directory and links it.
+Downloads the cosign-linux binary from the sigstore/cosign GitHub release, verified against cosign_checksums.txt, places it in a versioned directory, links it and writes the bash completion.
 
 Paths:
 
 - `/usr/local/cosign/<version>`
 - `/usr/local/bin/cosign`
+- `/etc/bash_completion.d/cosign`
 
 Commands on PATH:
 
@@ -51,7 +52,7 @@ sudo salt-call --local state.apply sigstore.cosign
 
 ## Teardown
 
-Removes /usr/local/cosign/&lt;version> and /usr/local/bin/cosign.
+Removes /usr/local/cosign/&lt;version>, /usr/local/bin/cosign and /etc/bash_completion.d/cosign.
 
 ## Caveats
 

@@ -33,4 +33,11 @@ cosign:
     - name: /usr/local/bin/cosign
     - target: /usr/local/cosign/{{ cosign.version }}/cosign
     - mode: '0755'
+
+cosign-completion:
+  cmd.run:
+    - require:
+      - file: cosign
+    - name: /usr/local/bin/cosign completion bash > /etc/bash_completion.d/cosign
+    - unless: test -s /etc/bash_completion.d/cosign && test "$(stat -c %Y /etc/bash_completion.d/cosign)" -ge "$(stat -c %Y /usr/local/bin/cosign)"
 {% endif %}
