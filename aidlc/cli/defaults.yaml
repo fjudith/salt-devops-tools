@@ -9,7 +9,7 @@
 aidlc:
   enabled: false
   # renovate: datasource=github-releases depName=awslabs/aidlc-workflows extractVersion=^v(?<version>\d+\.\d+\.\d+)$
-  version: 2.11.5
+  version: 2.12.0
   base_url: https://github.com/awslabs/aidlc-workflows/releases/download
   install_dir: /usr/local/aidlc
   bin_dir: /usr/local/bin

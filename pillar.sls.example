@@ -500,6 +500,11 @@ sigstore:
   cosign:
     enabled: true
 
+floci:
+  # Floci, a free local AWS emulator (native binary, no account or auth token).
+  aws:
+    enabled: false
+
 firecracker-microvm:
   # Firecracker, a virtual machine monitor for secure and fast microVMs.
   firecracker:

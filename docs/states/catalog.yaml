@@ -223,6 +223,26 @@ modules:
       - The rebuy-de/aws-nuke repository is archived; the maintained fork is ekristen/aws-nuke.
       - aws-nuke is destructive by design. Use it only on accounts you intend to wipe.
 
+  floci.aws:
+    name: Floci (AWS emulator)
+    one_liner: Floci, a free local AWS emulator that needs no account or auth token (native binary).
+    category: cloud
+    logo: aws
+    upstream: https://github.com/floci-io/floci
+    installs: >-
+      Downloads the floci-aws-linux binary from the floci-io/floci GitHub release, verified against
+      sha256sums.txt, places it in a versioned directory and links it as floci-aws.
+    paths:
+      - /usr/local/floci/<version>
+      - /usr/local/bin/floci-aws
+    commands:
+      - floci-aws
+    teardown: Removes /usr/local/floci and /usr/local/bin/floci-aws.
+    caveats:
+      - x86_64 and aarch64 only.
+      - The emulator is not started as a service; run floci-aws yourself (it listens on port 4566).
+      - Services backed by real containers (ECS, EKS, CodeBuild, Lambda) need Docker.
+
   aws.samcli:
     name: AWS SAM CLI
     one_liner: AWS SAM CLI, for building, testing and deploying serverless applications on AWS.
