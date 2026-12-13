@@ -13,6 +13,7 @@ base:
     - aws.cli
     - aws.nuke
     - aws.samcli
+    - floci.aws
     - hetzner.cli
     - microsoft.azure.cli
     - google.cloud.cli

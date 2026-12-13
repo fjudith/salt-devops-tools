@@ -1,0 +1,4 @@
+floci:
+  enabled: false
+  # renovate: datasource=github-releases depName=floci-io/floci
+  version: 2.6.0
