@@ -932,6 +932,25 @@ modules:
       - "The aquasecurity.github.io/trivy-repo repository lagged behind the releases (it served 0.71.2 while 0.76.x was pinned), so it is not used."
       - The package install is skipped when the pinned trivy version is already installed.
 
+  sigstore.cosign:
+    name: Cosign
+    one_liner: Cosign, container image and artifact signing, verification and attestation from the Sigstore project.
+    category: security
+    logo: _placeholder
+    upstream: https://github.com/sigstore/cosign
+    installs: >-
+      Downloads the cosign-linux binary from the sigstore/cosign GitHub release, verified against
+      cosign_checksums.txt, places it in a versioned directory, links it and writes the bash completion.
+    paths:
+      - /usr/local/cosign/<version>
+      - /usr/local/bin/cosign
+      - /etc/bash_completion.d/cosign
+    commands:
+      - cosign
+    teardown: Removes /usr/local/cosign/<version>, /usr/local/bin/cosign and /etc/bash_completion.d/cosign.
+    caveats:
+      - x86_64 and aarch64 only.
+
   falcosecurity.falco:
     name: Falco
     one_liner: Falco, a cloud-native runtime security tool that detects threats from Linux kernel events.

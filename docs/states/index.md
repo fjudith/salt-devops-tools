@@ -91,6 +91,7 @@ Logos are trademarks of their respective owners. They are used only to identify 
 | <img src="../logos/openpolicyagent.svg" width="24" height="24" alt=""> | [Open Policy Agent](openpolicyagent/cli.md)<br>`openpolicyagent.cli` | Open Policy Agent (opa), a general-purpose policy engine using the Rego language. | `opa:cli` | enabled | enabled |
 | <img src="../logos/openpolicyagent.svg" width="24" height="24" alt=""> | [Conftest](openpolicyagent/conftest.md)<br>`openpolicyagent.conftest` | Conftest, a tool for testing structured configuration files against Open Policy Agent Rego policies. | `opa:conftest` | enabled | not set |
 | <img src="../logos/openssf.svg" width="24" height="24" alt=""> | [OpenSSF Scorecard](scorecard/cli.md)<br>`scorecard.cli` | OpenSSF Scorecard, which computes security health metrics for open-source projects. | `scorecard:cli` | enabled | enabled |
+| <img src="../logos/_placeholder.svg" width="24" height="24" alt=""> | [Cosign](sigstore/cosign.md)<br>`sigstore.cosign` | Cosign, container image and artifact signing, verification and attestation from the Sigstore project. | `sigstore:cosign` | disabled | enabled |
 | <img src="../logos/sops.svg" width="24" height="24" alt=""> | [SOPS](sops/cli.md)<br>`sops.cli` | SOPS, an editor of encrypted files supporting YAML, JSON, ENV, INI and binary formats. | `sops:cli` | disabled | enabled |
 
 ## Serverless
