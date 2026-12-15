@@ -115,6 +115,10 @@ gotask:
   cli:
     enabled: true
 
+betterleaks:
+  # Betterleaks, a secrets scanner for git repositories, files and stdin. Enabled by default.
+  cli:
+    enabled: true
 scorecard:
   # OpenSSF Scorecard, which computes security health metrics for open-source projects.
   cli:

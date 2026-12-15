@@ -2,6 +2,7 @@ base:
   "*":
     - common
     - scorecard.cli
+    - betterleaks.cli
     - go-task.cli
     - cloud-hypervisor.cloud-hypervisor
     - containerd.containerd
