@@ -623,6 +623,12 @@ uv:
   # uv, an extremely fast Python package and project manager written in Rust.
   cli:
     enabled: true
+zensical:
+  # Zensical, a modern static site generator by the creators of Material for MkDocs.
+  # Enabled by default. Installed with the Salt-managed uv (enable uv.cli) into /opt/zensical, binary in /usr/local/bin.
+  cli:
+    enabled: true
+    # version: 0.1.6
 bun:
   # Bun, a fast all-in-one JavaScript runtime, bundler, test runner and package manager.
   cli:

@@ -85,3 +85,4 @@ base:
     - aidlc.cli
     - uv.cli
     - bun.cli
+    - zensical.cli

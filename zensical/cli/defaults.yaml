@@ -1,0 +1,11 @@
+# -*- coding: utf-8 -*-
+# vim: ft=yaml
+zensical:
+  enabled: true
+  # renovate: datasource=pypi depName=zensical
+  version: 0.1.6
+  # Isolated uv tool environment (not under any home directory).
+  tool_dir: /opt/zensical/tools
+  python: '3.13'
+  bin_dir: /usr/local/bin
+  uv_bin: /usr/local/bin/uv
