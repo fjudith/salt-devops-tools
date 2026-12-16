@@ -5,6 +5,11 @@
 common:
   enabled: true
 
+drawio:
+  # draw.io desktop (drawio), diagrams editor with a CLI export mode (drawio -x -f png in.drawio).
+  # Installed from the upstream .deb (Debian family only). Headless use may need xvfb-run.
+  cli:
+    enabled: false
 bleachbit:
   # BleachBit, a disk space cleaner and privacy tool that removes caches, logs, temporary files and browser history.
   cli:
