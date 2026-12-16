@@ -1,0 +1,6 @@
+# -*- coding: utf-8 -*-
+# vim: ft=jinja
+{#- Start imports #}
+{% import_yaml tpldir ~ "/defaults.yaml" or {} as defaults %}
+{#- Merge in salt pillar #}
+{% set drawio = salt['pillar.get']('drawio:cli', default=defaults['drawio'], merge=True) %}
