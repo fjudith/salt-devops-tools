@@ -7,7 +7,7 @@ container_toolkit:
   # The repo is flat, which Renovate's deb datasource cannot read. If a release lands before its apt
   # package, the CI URL check (check-urls.py) fails that Renovate PR, so it is not automerged.
   # renovate: datasource=github-releases depName=NVIDIA/nvidia-container-toolkit
-  version: 1.20.2
+  version: 1.20.3
   # NVIDIA container-toolkit apt/yum repository (the "stable" channel covers all
   # recent distros via a single deb/rpm list).
   base_url: https://nvidia.github.io/libnvidia-container
