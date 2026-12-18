@@ -4,7 +4,7 @@
 buildkit:
   enabled: false
   # renovate: datasource=github-releases depName=moby/buildkit
-  version: 0.35.1
+  version: 0.35.2
   base_url: https://github.com/moby/buildkit/releases/download
   install_dir: /usr/local/buildkit
   bin_dir: /usr/local/bin
