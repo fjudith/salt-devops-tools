@@ -1,4 +1,4 @@
 kubectl:
   enabled: false
   # renovate: datasource=github-releases depName=kubernetes/kubernetes
-  version: 1.37.3
+  version: 1.37.4
