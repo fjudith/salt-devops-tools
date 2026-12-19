@@ -3,7 +3,7 @@
 zensical:
   enabled: true
   # renovate: datasource=pypi depName=zensical
-  version: 0.1.6
+  version: 0.1.7
   # Isolated uv tool environment (not under any home directory).
   tool_dir: /opt/zensical/tools
   python: '3.13'
