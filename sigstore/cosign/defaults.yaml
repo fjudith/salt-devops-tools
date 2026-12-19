@@ -1,4 +1,4 @@
 cosign:
   enabled: false
   # renovate: datasource=github-releases depName=sigstore/cosign
-  version: 3.1.6
+  version: 3.1.7
